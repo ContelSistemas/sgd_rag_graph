@@ -86,15 +86,98 @@ Para configurar y probar el proyecto en un entorno local de desarrollo:
 
 ### 5.5. Configuración por Variables de Entorno (`.env`)
 
-El sistema lee su configuración desde un archivo `.env` en la raíz del proyecto (ignorado en git vía `.gitignore`). Copia `.env.example` a `.env` y ajusta los valores según tu entorno:
+El sistema lee su configuración desde un archivo `.env` en la raíz del proyecto (ignorado en git vía `.gitignore`). **El archivo `.env.example` está versionado en el repositorio y sirve de plantilla; el archivo `.env` real no se commitea.**
+
+Copia `.env.example` a `.env` y ajusta los valores según tu entorno:
 
 ```bash
 cp .env.example .env
 # Edita .env con tu editor preferido
-PYTHONPATH=. pytest tests/ -v
 ```
 
+El archivo `.env.example` incluye opciones comentadas para las combinaciones más comunes de SO y backend LLM:
+
+| SO | Backend LLM | Puerto | Variable `LLM_BASE_URL` |
+|----|-------------|--------|-------------------------|
+| Windows | Ollama | `11434` | `http://localhost:11434` (fuera de Docker)<br>`http://host.docker.internal:11434` (dentro de Docker) |
+| Windows | llama.cpp | `8080` | `http://localhost:8080` (fuera de Docker)<br>`http://host.docker.internal:8080` (dentro de Docker) |
+| Linux | Ollama | `11434` | `http://localhost:11434` |
+| Linux | llama.cpp | `8080` | `http://localhost:8080` |
+
+> **Nota:** Ollama escucha por defecto en el puerto `11434`; `llama-server` (llama.cpp) escucha por defecto en el puerto `8080`. Asegúrate de que `LLM_BACKEND` (`ollama` o `llamacpp`) y `LLM_BASE_URL` coincidan con el servidor que tengas levantado.
+
 Todas las variables están centralizadas en `src/config/settings.py` (pydantic-settings) y se cargan automáticamente al iniciar cualquier componente (`LocalLLMClient`, `VectorStoreManager`, `KnowledgeGraphManager`, `KnowledgeBaseIndexer`, etc.).
+
+---
+
+### 5.6. Despliegue con Docker Compose (Windows y Linux)
+
+El proyecto incluye `Dockerfile`, `docker-compose.yml` y `docker-compose.override.yml` para desplegar la API REST y la UI Streamlit en contenedores.
+
+**⚠️ Importante:** El contenedor de grafrac **no incluye el servidor LLM**. Debes levantar Ollama o `llama-server` en tu host (Windows o Linux) y apuntar el contenedor a él mediante `host.docker.internal`.
+
+#### Paso 1: Levantar el servidor LLM en el host
+
+**Windows + Ollama** (puerto 11434):
+```powershell
+ollama serve
+ollama pull qwen2.5:3b
+```
+
+**Windows + llama.cpp** (puerto 8080):
+```powershell
+llama-server -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M -c 4096 --port 8080 --host 0.0.0.0
+```
+
+**Linux + Ollama** (puerto 11434):
+```bash
+ollama serve
+ollama pull qwen2.5:3b
+```
+
+**Linux + llama.cpp** (puerto 8080):
+```bash
+llama-server -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M -c 4096 --port 8080 --host 0.0.0.0
+```
+
+#### Paso 2: Ajustar `.env`
+
+Copia `.env.example` a `.env` y descomenta la opción que corresponda (Windows/Linux + Ollama/llama.cpp).
+
+#### Paso 3: Levantar los contenedores
+
+**Solo API (puerto 8000):**
+```bash
+docker-compose up --build
+```
+
+**API + UI Streamlit (puerto 8501):**
+```bash
+docker-compose --profile ui up --build
+```
+
+El `docker-compose.yml` configura por defecto `LLM_BASE_URL=http://host.docker.internal:8080`. Si usas Ollama, cámbialo a `http://host.docker.internal:11434` tanto en `docker-compose.yml` como en `docker-compose.override.yml`.
+
+#### Paso 4: Verificar y usar
+
+```bash
+# Health check
+curl http://localhost:8000/health
+
+# Indexar documentos
+curl -X POST http://localhost:8000/index
+
+# Consulta de ejemplo
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "¿Qué pasó con el puerto XGE1/0/25?", "top_k": 10}'
+```
+
+La API queda disponible en `http://localhost:8000` y la UI Streamlit en `http://localhost:8501`.
+
+---
+
+Todas las variables están centralizadas...
 
 ### 6. Ejecución de la TUI Textual (Interfaz de Terminal)
 
@@ -111,7 +194,11 @@ La TUI incluye chat interactivo, barra lateral de configuración (backend, URL, 
 Para realizar consultas conversacionales interactivas directamente desde la terminal utilizando el motor de recuperación híbrida y el LLM local:
 
 ```bash
+# Con llama.cpp (puerto 8080)
 python3 run_chat.py llamacpp http://localhost:8080
+
+# Con Ollama (puerto 11434)
+python3 run_chat.py ollama http://localhost:11434
 ```
 
 ### 8. Ejecución de la Interfaz Web Visual (Streamlit - Fase 8A)
@@ -135,11 +222,13 @@ Endpoints disponibles:
 - `POST /documentar-incidencia`: Recibe caso, pruebas y resolución de una incidencia, las organiza con el LLM local y (opcionalmente) guarda el archivo Markdown en `data/incidencias/<ID>.md`.
 
 
-Para ejecutar la demostración completa del sistema (Fase 5) indexando la documentación de la Base del Conocimiento, realizando recuperación híbrida y consultando al LLM local (ej. Llama.cpp en `http://localhost:8080`):
+Para ejecutar la demostración completa del sistema (Fase 5) indexando la documentación de la Base del Conocimiento, realizando recuperación híbrida y consultando al LLM local:
 
 ```bash
 python3 run_demo.py
 ```
+
+> Asegúrate de que tu `.env` tenga configurado `LLM_BACKEND` y `LLM_BASE_URL` apuntando al servidor LLM que tengas levantado (llama.cpp en `:8080` u Ollama en `:11434`).
 
 Para realizar consultas personalizadas o pruebas puntuales con el cliente LLM local especificando un tiempo de espera (`timeout`):
 
@@ -148,6 +237,8 @@ python3 -c "
 from src.generation.local_llm import LocalLLMClient
 
 llm = LocalLLMClient(backend='llamacpp', base_url='http://localhost:8080', timeout=300)
+# o con Ollama:
+# llm = LocalLLMClient(backend='ollama', base_url='http://localhost:11434', timeout=300)
 context = [{
     'content': 'La OLT1 se bloqueó a las 03:45 AM del 12 de octubre de 2026 debido a un fallo de alimentación en el rack principal.',
     'metadata': {'title': 'Registro de Incidencias OLT', 'source_path': 'data/incidencias_red.md'}
@@ -240,7 +331,7 @@ python3 run_chat.py llamacpp http://localhost:8080
 ### Parámetros por defecto optimizados (`src/config/settings.py`)
 | Parámetro | Valor | Efecto |
 |-----------|-------|--------|
-| `llm_model_name` | `llama-3.2-3b` | Modelo 3B para respuestas precisas en CPU (alias en `llama-server`) |
+| `llm_model_name` | `llama-3.2-3b` * | Modelo 3B para respuestas precisas en CPU (alias en `llama-server`) |
 | `llm_n_predict` | 512 | Máximo de tokens generados por respuesta |
 | `llm_temperature` | 0.3 | Menor variación, respuestas más deterministas |
 | `llm_ctx_size` | 4096 | Ventana de contexto ampliada |
@@ -250,6 +341,8 @@ python3 run_chat.py llamacpp http://localhost:8080
 | `extraction_enabled` | `false` | Extracción de entidades/relaciones por LLM durante el indexado (Opción C) |
 | `extraction_model` | `null` | Modelo LLM para extracción (usa `llm_model_name` si es null) |
 | `entity_similarity_threshold` | `0.9` | Umbral de similitud para fusionar entidades duplicadas |
+
+> * El valor por defecto en `src/config/settings.py` es `qwen2.5-3b-instruct`; el archivo `.env` usa `llama-3.2-3b`. Ajusta `LLM_MODEL_NAME` en tu `.env` según el modelo que tengas desplegado.
 
 ### Deduplicación de contextos
 Cada consulta elimina automáticamente fragmentos repetidos (por `chunk_id` y por hash de contenido) tanto de la búsqueda vectorial como de la expansión de grafo, evitando respuestas "corta-pega" y fuentes duplicadas.
@@ -341,6 +434,8 @@ POST /index   # vía API, Streamlit o python3 run_demo.py
 
 # 3. Consultar sobre el documento importado
 python3 run_chat.py llamacpp http://localhost:8080
+# o con Ollama:
+# python3 run_chat.py ollama http://localhost:11434
 ```
 
 Los documentos convertidos entran en el pipeline estándar (Parser → Chunker → Grafo → VectorStore) y se recuperan en consultas híbridas igual que cualquier Markdown nativo.
