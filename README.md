@@ -520,6 +520,57 @@ El indexador es idempotente por archivo: solo reemplaza los chunks del documento
 
 ---
 
+## 📄 Plantillas de Documentos (`plantillas/`)
+
+El directorio `plantillas/` contiene ejemplos de archivos Markdown estructurados para que el parser, el chunker y el grafo de conocimiento los procesen correctamente. Las plantillas han sido revisadas para cumplir con las reglas del proyecto:
+
+### Reglas de estructura para documentos del grafo
+
+| Regla | Descripción |
+|-------|-------------|
+| **Un solo H1 por documento** | El título del documento es el único encabezado `#`. Todo el resto usa `##`, `###`, etc. |
+| **Campo `link_to` consistente** | Valor puro (slug), sin corchetes `[[...]]` dentro del frontmatter YAML. |
+| **Enlaces wiki puros** | En el cuerpo usar `[[enlace]]` o `[[enlace\|alias]]`, sin prefijos como `<--`. |
+| **IDs reales** | Usar identificadores descriptivos, no placeholders como `C00XX-...`. |
+| **Campos `cliente` y `sistema`** | Incluirlos en el frontmatter para que el filtrado por cliente del retriever funcione. |
+| **Imágenes** | Usar sintaxis Markdown estándar `![alt](ruta.png)`, no wiki links `![[imagen.png]]`. |
+
+### Plantillas disponibles
+
+| Archivo | Propósito |
+|---------|-----------|
+| `plantillas/documento_ejemplo.md` | Documento normativo/política (ej. Políticas de Seguridad TI) |
+| `plantillas/documento_word_ejemplo.md` | Documento importado de Word (ej. Manual de Procedimientos de Red) |
+| `plantillas/000 - Plantilla Muro Cliente.md` | Muro de conocimiento / bitácora de cliente |
+| `plantillas/plantilla_actuaciones_sistema.md` | Actuaciones técnicas de un subsistema (ej. Switches de un hotel) |
+
+### Ejemplo de frontmatter válido
+
+```yaml
+---
+id: hotel_villa_cortes_iptv_001
+title: Configuración IPTV Hotel Villa Cortes
+cliente: hotel_villa_cortes
+sistema: iptv
+categoria: infraestructura_red
+criticidad: alta
+autor: Departamento TI
+tags:
+  - "#hotel_villa_cortes"
+  - "#iptv"
+link_to: hotel_villa_cortes
+fecha_actualizacion: '2026-12-13'
+---
+```
+
+Después de crear o editar documentos, siempre ejecuta el indexador:
+
+```bash
+PYTHONPATH=. python3 -m src.vectorstore.indexer
+```
+
+---
+
 ## 📄 Documentar Incidencias (Agente de Documentación)
 
 El proyecto incluye un **Agente de Documentación de Incidencias** (`src/documentation/agent.py`) que recibe notas crudas de un incidente (caso, pruebas y resolución) y, con ayuda del LLM local, las organiza siguiendo el esquema de frontmatter del proyecto y las guarda como archivo Markdown en `data/incidencias/`. Esto permite que múltiples clientes referencien el mismo caso vía `[[<CASE_ID>]]` sin duplicar detalles.

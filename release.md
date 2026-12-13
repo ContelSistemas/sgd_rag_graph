@@ -643,6 +643,40 @@ Esta versión inicial establece las bases conceptuales, arquitectónicas y de go
 
 ---
 
+## v0.9.7 (Configuración centralizada, Docker parametrizado y plantillas corregidas)
+**Fecha:** Diciembre 2026
+
+### 📋 Resumen de la Versión
+Se corrige la falta del archivo `.env.example` versionado, se parametriza Docker Compose para que la decisión de backend LLM (Ollama / llama.cpp) y puerto quede en el `.env` del usuario, y se revisan las plantillas de documentos en `/plantillas/` para que el parser, chunker y grafo los procesen correctamente.
+
+### ✨ Novedades y Componentes Implementados
+- **`.env.example` versionado:** Plantilla con todas las variables de `src/config/settings.py`, incluyendo opciones comentadas para las 4 combinaciones comunes (Windows/Linux × Ollama/llama.cpp) y la distinción entre `localhost` (fuera de Docker) y `host.docker.internal` (dentro de Docker).
+- **Docker Compose parametrizado:** `docker-compose.yml` y `docker-compose.override.yml` ahora leen `LLM_BACKEND`, `LLM_BASE_URL`, `LLM_MODEL_NAME`, `LLM_TIMEOUT`, `EMBEDDING_MODEL`, `DEFAULT_TOP_K`, `DEFAULT_GRAPH_RADIUS`, `EXTRACTION_ENABLED` y más desde el `.env` mediante `${VAR:-valor_por_defecto}`. El usuario decide el backend y puerto en su `.env`, sin editar archivos YAML.
+- **Plantillas de documentos corregidas (`plantillas/`):** Un solo H1 por documento, campo `link_to` consistente (slug puro), enlaces wiki puros `[[enlace]]` sin prefijos `<--`, IDs reales sin placeholders, campos `cliente` y `sistema` para filtrado por cliente del retriever, y sintaxis de imagen estándar en lugar de wiki links a archivos `.png`.
+- **README actualizado:** Nueva sección 5.6 "Despliegue con Docker Compose (Windows y Linux)", tabla de combinaciones SO/backend LLM, ejemplos `run_chat.py` para Ollama (11434) y llama.cpp (8080), y nueva sección "Plantillas de Documentos (`plantillas/`)" con reglas de estructura para el grafo.
+
+### 🔧 Flujo de Uso (Despliegue con Docker)
+```bash
+# 1. Copiar plantilla y configurar .env
+cp .env.example .env
+# Editar .env: descomentar la opción deseada (Windows/Linux + Ollama/llama.cpp)
+
+# 2. Levantar servidor LLM en el host (ej. Windows + Ollama)
+ollama serve
+ollama pull qwen2.5:3b
+
+# 3. Levantar contenedores (Docker lee .env automáticamente)
+docker-compose --profile ui up --build
+
+# 4. Indexar documentos
+curl -X POST http://localhost:8000/index
+```
+
+### ⚠️ Nota Importante
+El contenedor de grafrac **no incluye el servidor LLM**. Debe levantarse en el host (Windows o Linux) y el contenedor lo alcanzará mediante `host.docker.internal` (Docker Desktop para Windows) o `localhost` (Linux nativo).
+
+---
+
 ## 🚀 Roadmap / Mejoras Futuras (Post v0.8.0)
 
 ### Visualización Interactiva del Grafo de Conocimiento (UI)
