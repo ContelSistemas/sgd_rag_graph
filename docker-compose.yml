@@ -12,6 +12,20 @@ services:
       - ./config:/app/config
     environment:
       - PYTHONUNBUFFERED=1
-      - LLM_BASE_URL=http://172.17.0.1:8080
-      - LLM_BACKEND=llamacpp
+      # Backend LLM: ollama o llamacpp (definir en .env)
+      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
+      # URL del servidor LLM local (definir en .env)
+      #   Windows + Ollama:   http://host.docker.internal:11434
+      #   Windows + llama.cpp: http://host.docker.internal:8080
+      #   Linux + Ollama:     http://localhost:11434
+      #   Linux + llama.cpp:  http://localhost:8080
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
+      - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}
+      - LLM_BASE_DELAY=${LLM_BASE_DELAY:-1.0}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-paraphrase-multilingual-mpnet-base-v2}
+      - DEFAULT_TOP_K=${DEFAULT_TOP_K:-20}
+      - DEFAULT_GRAPH_RADIUS=${DEFAULT_GRAPH_RADIUS:-1}
+      - EXTRACTION_ENABLED=${EXTRACTION_ENABLED:-false}
     command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --ws none

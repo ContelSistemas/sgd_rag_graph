@@ -3,8 +3,17 @@ version: '3.8'
 services:
   grafrac-api:
     environment:
-      - LLM_BASE_URL=http://host.docker.internal:8080
-      - LLM_BACKEND=llamacpp
+      - PYTHONUNBUFFERED=1
+      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
+      - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}
+      - LLM_BASE_DELAY=${LLM_BASE_DELAY:-1.0}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-paraphrase-multilingual-mpnet-base-v2}
+      - DEFAULT_TOP_K=${DEFAULT_TOP_K:-20}
+      - DEFAULT_GRAPH_RADIUS=${DEFAULT_GRAPH_RADIUS:-1}
+      - EXTRACTION_ENABLED=${EXTRACTION_ENABLED:-false}
     # Para desarrollo: monta código para hot-reload
     volumes:
       - ./src:/app/src
@@ -24,8 +33,16 @@ services:
       - ./src:/app/src
     environment:
       - PYTHONUNBUFFERED=1
-      - LLM_BASE_URL=http://host.docker.internal:8080
-      - LLM_BACKEND=llamacpp
+      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
+      - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}
+      - LLM_BASE_DELAY=${LLM_BASE_DELAY:-1.0}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-paraphrase-multilingual-mpnet-base-v2}
+      - DEFAULT_TOP_K=${DEFAULT_TOP_K:-20}
+      - DEFAULT_GRAPH_RADIUS=${DEFAULT_GRAPH_RADIUS:-1}
+      - EXTRACTION_ENABLED=${EXTRACTION_ENABLED:-false}
     command: streamlit run src/ui/app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true
     depends_on:
       - grafrac-api
