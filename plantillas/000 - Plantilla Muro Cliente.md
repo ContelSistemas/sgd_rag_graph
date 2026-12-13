@@ -1,30 +1,34 @@
 ---
-id: C00XX-nombre-cliente
+id: muro_cliente_ejemplo_001
 title: Nombre del Cliente - Muro de Conocimiento
+cliente: nombre_cliente
+sistema: general
 categoria: bitacora
 autor: Tu Nombre
-creado: YYYY-MM-DD
-actualizado: YYYY-MM-DD
-tags:
-  - '#TAG1'
-  - '#TAG2'
+creado: '2026-10-18'
+actualizado: '2026-10-18'
 status: borrador
-Cliente: '000XX'
-Notas: Breve descripción del contenido de este muro.
-Link to: null
+tags:
+  - '#bitacora'
+  - '#cliente'
+link_to: null
 ---
 
-[[Índice de Clientes]]
+# Muro de Conocimiento - Nombre del Cliente
+
+## Índice
+
+- [[Índice de Clientes]]
 
 [Enlace Sharepoint / Documentación externa](https://ejemplo.com)
 
-**Cronología de acciones sobre [Nombre del Cliente].**
+**Cronología de acciones sobre Nombre del Cliente.**
 
 ---
 
-# 2026-10-18
+## 2026-10-18
 
-## Título de la entrada
+### Título de la entrada
 
 Descripción breve del cambio o incidencia.
 
@@ -36,11 +40,11 @@ Información adicional, comandos, IPs, VLANs, equipos, etc.
 /ejemplo de comando
 ```
 
-* Acción 1
-* Acción 2
+- Acción 1
+- Acción 2
 
-![[Nombre de la imagen.png]]
+![Imagen de referencia](Nombre_de_la_imagen.png)
+
+### Enlaces relacionados
 
 [[Otra nota relacionada]]
-
----

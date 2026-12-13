@@ -1,20 +1,17 @@
 ---
-id: doc_ejemplo_001
+id: doc_seguridad_001
 title: Políticas de Seguridad de la Información
 categoria: normativa
 autor: Equipo SGD
-creado: 2026-10-17
-tags:
-- '#seguridad'
-- '#normativa'
-- '#ti'
+creado: '2026-10-17'
 status: activo
 version: 1.0
-Link to: [[Índice de Normativas]]
+tags:
+  - '#seguridad'
+  - '#normativa'
+  - '#ti'
+link_to: indice_normativas
 ---
-
-<-- [[Índice de Normativas]]
-<-- [[Glosario de Términos TI]]
 
 # Políticas de Seguridad de la Información
 
@@ -53,3 +50,8 @@ Más detalles en el [[Plan de Respuesta a Incidentes]].
 - [[ISO 27001]]
 - [[RGPD / LOPDGDD]]
 - [[Manual de Seguridad TI]]
+
+### Enlaces relacionados
+
+[[Índice de Normativas]]
+[[Glosario de Términos TI]]
