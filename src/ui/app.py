@@ -19,50 +19,66 @@ from src.documentation import DocumentationAgent
 settings = get_settings()
 
 # ---------------------------------------------------------------------------
-# CSS personalizado: soporte dark / light mode con paleta corporativa
+# CSS personalizado: tema profesional Light / Dark con buen contraste
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
     /* =====================================================================
        Variables CSS — Modo Light (por defecto)
+       Paleta: Slate + Indigo, fondos claros, texto oscuro con contraste
        ===================================================================== */
     :root {
-        --primary: #0E5AA6;
-        --primary-dark: #0A3E6E;
-        --secondary: #14B8A6;
-        --accent: #F59E0B;
-        --bg: #F8FAFC;
-        --surface: #FFFFFF;
-        --text: #0F172A;
-        --text-inverse: #FFFFFF;
-        --muted: #64748B;
-        --border: #E2E8F0;
-        --success: #10B981;
-        --warning: #F59E0B;
-        --error: #EF4444;
-        --shadow: 0 1px 3px rgba(0,0,0,0.04);
+        --color-bg: #ffffff;
+        --color-surface: #f8fafc;
+        --color-surface-hover: #f1f5f9;
+        --color-text: #0f172a;
+        --color-text-secondary: #475569;
+        --color-muted: #64748b;
+        --color-border: #e2e8f0;
+        --color-border-focus: #2563eb;
+        --color-primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --color-primary-text: #ffffff;
+        --color-accent: #0891b2;
+        --color-success: #059669;
+        --color-success-bg: #d1fae5;
+        --color-warning: #d97706;
+        --color-warning-bg: #fef3c7;
+        --color-error: #dc2626;
+        --color-error-bg: #fee2e2;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        --radius: 8px;
     }
 
     /* =====================================================================
-       Variables CSS — Modo Dark (gris oscuro + naranja)
+       Variables CSS — Modo Dark
+       Paleta: gris azulado muy oscuro + azul brillante para acentos
        ===================================================================== */
     @media (prefers-color-scheme: dark) {
         :root {
-            --primary: #FB923C;
-            --primary-dark: #EA580C;
-            --secondary: #34D399;
-            --accent: #FBBF24;
-            --bg: #0F172A;
-            --surface: #1E293B;
-            --text: #F1F5F9;
-            --text-inverse: #0F172A;
-            --muted: #94A3B8;
-            --border: #334155;
-            --success: #34D399;
-            --warning: #FBBF24;
-            --error: #F87171;
-            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+            --color-bg: #0f172a;
+            --color-surface: #1e293b;
+            --color-surface-hover: #334155;
+            --color-text: #f8fafc;
+            --color-text-secondary: #cbd5e1;
+            --color-muted: #94a3b8;
+            --color-border: #334155;
+            --color-border-focus: #3b82f6;
+            --color-primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --color-primary-text: #ffffff;
+            --color-accent: #22d3ee;
+            --color-success: #34d399;
+            --color-success-bg: #064e3b;
+            --color-warning: #fbbf24;
+            --color-warning-bg: #713f12;
+            --color-error: #f87171;
+            --color-error-bg: #7f1d1d;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 8px;
         }
     }
 
@@ -70,8 +86,8 @@ st.markdown(
        Aplicación general
        ===================================================================== */
     .stApp {
-        background-color: var(--bg) !important;
-        color: var(--text) !important;
+        background-color: var(--color-bg) !important;
+        color: var(--color-text) !important;
     }
 
     .main .block-container {
@@ -84,13 +100,13 @@ st.markdown(
        Títulos
        ===================================================================== */
     h1 {
-        color: var(--primary-dark) !important;
+        color: var(--color-text) !important;
         font-weight: 700 !important;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.25px;
     }
 
     h2, h3 {
-        color: var(--primary) !important;
+        color: var(--color-primary) !important;
         font-weight: 600 !important;
     }
 
@@ -98,71 +114,92 @@ st.markdown(
        Sidebar
        ===================================================================== */
     [data-testid="stSidebar"] {
-        background-color: var(--surface) !important;
-        border-right: 1px solid var(--border);
+        background-color: var(--color-surface) !important;
+        border-right: 1px solid var(--color-border);
     }
 
     [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] h3,
     [data-testid="stSidebar"] .stMarkdown h2,
     [data-testid="stSidebar"] .stMarkdown h3 {
-        color: var(--primary-dark) !important;
+        color: var(--color-text) !important;
     }
 
     /* =====================================================================
-       Botones primarios
+       Botones primarios (alto contraste, nunca se ocultan)
        ===================================================================== */
     .stButton > button[kind="primary"] {
-        background-color: var(--primary) !important;
+        background-color: var(--color-primary) !important;
         border: none !important;
-        color: var(--text-inverse) !important;
+        color: var(--color-primary-text) !important;
         font-weight: 600 !important;
-        border-radius: 8px !important;
-        padding: 0.6rem 1.2rem !important;
-        transition: background-color 0.2s;
+        border-radius: var(--radius) !important;
+        padding: 0.6rem 1.25rem !important;
+        transition: background-color 0.2s ease, transform 0.05s ease;
     }
 
     .stButton > button[kind="primary"]:hover {
-        background-color: var(--primary-dark) !important;
+        background-color: var(--primary-hover) !important;
+        transform: translateY(-1px);
+    }
+
+    .stButton > button[kind="primary"]:active {
+        transform: translateY(0);
+    }
+
+    /* Botones secundarios (borde, fondo transparente) */
+    .stButton > button:not([kind="primary"]) {
+        background-color: transparent !important;
+        border: 1px solid var(--color-border) !important;
+        color: var(--color-text) !important;
+        font-weight: 500 !important;
+        border-radius: var(--radius) !important;
+        padding: 0.5rem 1rem !important;
+        transition: all 0.2s ease;
+    }
+
+    .stButton > button:not([kind="primary"]):hover {
+        background-color: var(--color-surface-hover) !important;
+        border-color: var(--color-muted) !important;
     }
 
     /* =====================================================================
        Tarjetas de métrica
        ===================================================================== */
     .metric-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
         padding: 1rem 1.25rem;
         margin-bottom: 0.75rem;
-        box-shadow: var(--shadow);
+        box-shadow: var(--shadow-sm);
     }
 
     .metric-card .label {
-        font-size: 0.8rem;
-        color: var(--muted);
+        font-size: 0.75rem;
+        color: var(--color-muted);
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.05em;
         font-weight: 600;
         margin-bottom: 0.25rem;
     }
 
     .metric-card .value {
-        font-size: 1.6rem;
+        font-size: 1.5rem;
         font-weight: 700;
-        color: var(--text);
+        color: var(--color-text);
     }
 
     /* =====================================================================
        Contenedores de chat
        ===================================================================== */
     .stChatMessage {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
         padding: 1rem 1.25rem;
         margin-bottom: 0.75rem;
-        box-shadow: var(--shadow);
+        box-shadow: var(--shadow-sm);
     }
 
     /* =====================================================================
@@ -170,7 +207,7 @@ st.markdown(
        ===================================================================== */
     .divider {
         height: 1px;
-        background: var(--border);
+        background: var(--color-border);
         margin: 1.5rem 0;
         border: none;
     }
@@ -185,25 +222,25 @@ st.markdown(
         font-size: 0.75rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.05em;
     }
 
     .badge-ok {
-        background: #D1FAE5;
-        color: #065F46;
-        border: 1px solid #A7F3D0;
+        background: var(--color-success-bg);
+        color: var(--color-success);
+        border: 1px solid var(--color-success);
     }
 
     .badge-warn {
-        background: #FEF3C7;
-        color: #92400E;
-        border: 1px solid #FCD34D;
+        background: var(--color-warning-bg);
+        color: var(--color-warning);
+        border: 1px solid var(--color-warning);
     }
 
     .badge-error {
-        background: #FEE2E2;
-        color: #991B1B;
-        border: 1px solid #FCA5A5;
+        background: var(--color-error-bg);
+        color: var(--color-error);
+        border: 1px solid var(--color-error);
     }
 
     /* =====================================================================
@@ -215,38 +252,53 @@ st.markdown(
     }
 
     .stTabs [data-baseweb="tab"] {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px 8px 0 0;
-        color: var(--muted);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius) var(--radius) 0 0;
+        color: var(--color-muted);
         font-weight: 500;
         padding: 0.75rem 1.25rem;
+        transition: all 0.2s ease;
+    }
+
+    .stTabs [data-baseweb="tab"]:hover {
+        background: var(--color-surface-hover);
+        border-color: var(--color-muted);
+        color: var(--color-text-secondary);
     }
 
     .stTabs [aria-selected="true"] {
-        background: var(--primary) !important;
-        color: var(--text-inverse) !important;
-        border-color: var(--primary) !important;
+        background: var(--color-primary) !important;
+        color: var(--color-primary-text) !important;
+        border-color: var(--color-primary) !important;
     }
 
     /* =====================================================================
-       Inputs y selects
+       Inputs, selects y text areas
        ===================================================================== */
     .stSelectbox > div > div,
     .stTextInput > div > div,
-    .stTextArea > div > div {
-        border: 1px solid var(--border) !important;
-        border-radius: 8px !important;
-        background: var(--surface) !important;
-        color: var(--text) !important;
+    .stTextArea > div > div,
+    .stNumberInput > div > div {
+        border: 1px solid var(--color-border) !important;
+        border-radius: var(--radius) !important;
+        background: var(--color-surface) !important;
+        color: var(--color-text) !important;
+    }
+
+    .stSelectbox > div > div:focus-within,
+    .stTextInput > div > div:focus-within,
+    .stTextArea > div > div:focus-within {
+        border-color: var(--color-border-focus) !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
     }
 
     /* =====================================================================
        Alertas
        ===================================================================== */
     .stAlert {
-        border-radius: 10px !important;
-        border: 1px solid var(--border) !important;
+        border-radius: var(--radius) !important;
+        border: 1px solid var(--color-border) !important;
     }
 
     /* =====================================================================
@@ -266,15 +318,41 @@ st.markdown(
     .app-header .title {
         font-size: 1.75rem;
         font-weight: 700;
-        color: var(--primary-dark);
+        color: var(--color-text);
         line-height: 1.2;
         margin: 0;
     }
 
     .app-header .subtitle {
         font-size: 1rem;
-        color: var(--muted);
+        color: var(--color-text-secondary);
         margin: 0;
+    }
+
+    /* =====================================================================
+       Sidebar: métricas y estado
+       ===================================================================== */
+    .sidebar-metric {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .sidebar-metric .label {
+        font-size: 0.75rem;
+        color: var(--color-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        margin-bottom: 0.15rem;
+    }
+
+    .sidebar-metric .value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-text);
     }
     </style>
     """,
@@ -574,7 +652,7 @@ with tab_doc:
                             f"""
                             <div class="metric-card">
                                 <div class="label">ID</div>
-                                <div style="font-weight:600; color:var(--primary-dark);">{fm.id}</div>
+                                <div style="font-weight:600; color:var(--color-primary);">{fm.id}</div>
                                 <div class="label" style="margin-top:0.5rem;">Título</div>
                                 <div style="font-weight:600;">{fm.title}</div>
                                 <div class="label" style="margin-top:0.5rem;">Sistema</div>
