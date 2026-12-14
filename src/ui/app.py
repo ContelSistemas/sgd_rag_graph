@@ -354,6 +354,51 @@ st.markdown(
         font-weight: 700;
         color: var(--color-text);
     }
+
+    /* =====================================================================
+       Reglas defensivas: forzar texto oscuro en contenedores internos
+       de Streamlit (clases emotion generadas) para modo light
+       ===================================================================== */
+    /* Cualquier elemento con clases emotion dentro de contenedores de Streamlit */
+    .stApp [class*="st-emotion-cache"] {
+        color: var(--color-text) !important;
+    }
+
+    /* Contenedores específicos de controles internos */
+    .stSlider *,
+    .stSelectbox *,
+    .stMultiSelect *,
+    .stTextInput *,
+    .stTextArea *,
+    .stNumberInput *,
+    .stCheckbox *,
+    .stRadio *,
+    .stButton *,
+    .stDownloadButton *,
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricDelta"] {
+        color: var(--color-text) !important;
+    }
+
+    /* Forzar fondos oscuros en modo light para contenedores que puedan tener fondo blanco y texto blanco */
+    .stApp:not([data-theme="dark"]) [class*="st-emotion-cache"] {
+        color: var(--color-text) !important;
+    }
+
+    /* Tabs internos - asegurar texto visible */
+    .stTabs [data-baseweb="tab-list"] * {
+        color: var(--color-text) !important;
+    }
+
+    /* Contenedores de alertas y mensajes internos */
+    .stAlert *,
+    .stSuccess *,
+    .stWarning *,
+    .stError *,
+    .stInfo * {
+        color: var(--color-text) !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -470,9 +515,9 @@ with tab_chat:
                 <div class="label">Backend</div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span class="badge badge-ok">● Activo</span>
-                    <span style="font-size:0.85rem; color:#64748B;">{backend}</span>
+                    <span style="font-size:0.85rem; color:var(--color-muted);">{backend}</span>
                 </div>
-                <div style="font-size:0.8rem; color:#64748B; margin-top:0.25rem;">{base_url}</div>
+                <div style="font-size:0.8rem; color:var(--color-muted); margin-top:0.25rem;">{base_url}</div>
             </div>
             """,
             unsafe_allow_html=True,
