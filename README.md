@@ -653,6 +653,51 @@ Luego puedes referenciar el caso desde cualquier archivo de cliente vía wiki li
 
 ---
 
+## 🔐 Autenticación y Gestión de Usuarios
+
+La interfaz Streamlit incluye un sistema de autenticación basado en SQLite (`data/usuarios.db`) con tres perfiles de usuario que controlan el acceso a las funcionalidades del sistema.
+
+### Perfiles de Usuario
+
+| Perfil | Icono | Pestañas disponibles | Configuración | Indexación | Gestión de usuarios |
+|--------|-------|---------------------|---------------|------------|---------------------|
+| **Consultor** | 🔍 | Chat / Consultas | ❌ No | ❌ No | ❌ No |
+| **Documentalista** | 📝 | Chat + Editor + Documentar Incidencia | ❌ No | ❌ No | ❌ No |
+| **Administrador** | ⚙️ | Todas + Gestión de Usuarios | ✅ Sí | ✅ Sí | ✅ Sí |
+
+### Usuarios Predeterminados
+
+Al iniciar el sistema por primera vez, se crean automáticamente los siguientes usuarios:
+
+| Usuario | Contraseña | Perfil |
+|---------|------------|--------|
+| `consultor` | `consultor123` | Consultas |
+| `documentalista` | `documentalista123` | Documentalista |
+| `admin` | `admin123` | Administrador |
+
+### Flujo de Acceso
+
+1. **Pantalla de login:** Al acceder a `http://localhost:8501` se muestra el formulario de inicio de sesión.
+2. **Detección automática de perfil:** Según el usuario logueado, se cargan automáticamente las pestañas y controles correspondientes.
+3. **Gestión de usuarios (solo administrador):** Desde la pestaña "👥 Gestión de Usuarios" se pueden crear, visualizar y eliminar usuarios.
+
+### Archivos del Sistema de Autenticación
+
+| Archivo | Propósito |
+|---------|-----------|
+| `src/auth/database.py` | Base de datos SQLite y operaciones CRUD de usuarios |
+| `src/auth/auth.py` | Lógica de login, logout y estado de sesión en Streamlit |
+| `src/auth/__init__.py` | Paquete de autenticación |
+| `src/ui/app.py` | Interfaz integrada con login y control de acceso por perfil |
+
+### Seguridad
+
+- Contraseñas hasheadas con **PBKDF2-SHA256** (100,000 iteraciones) y salt aleatorio por usuario
+- Sesión mantenida en `st.session_state` mientras se navega por la aplicación
+- Cierre de sesión disponible desde la barra lateral
+
+---
+
 ## 🚀 Hoja de Ruta
 
 1. **Fase 1:** Diseño arquitectónico, directrices y estructuración documental. *(Completado)*

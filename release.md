@@ -643,6 +643,41 @@ Esta versión inicial establece las bases conceptuales, arquitectónicas y de go
 
 ---
 
+## v0.9.8 (Autenticación y Gestión de Usuarios con Perfiles)
+**Fecha:** Diciembre 2026
+
+### 📋 Resumen de la Versión
+Se implementa un sistema completo de autenticación y gestión de usuarios basado en SQLite, con control de acceso por perfiles en la interfaz Streamlit. Se agregan tres perfiles (Consultor, Documentalista, Administrador) con diferentes niveles de acceso a las funcionalidades del sistema.
+
+### ✨ Novedades y Componentes Implementados
+- **Módulo de autenticación (`src/auth/`):** Nuevo paquete con `database.py` (SQLite, operaciones CRUD de usuarios), `auth.py` (login, logout, estado de sesión) y `__init__.py`.
+- **Base de datos de usuarios (`data/usuarios.db`):** Almacena usuarios, contraseñas hasheadas (PBKDF2-SHA256 con salt), perfiles y fechas de creación.
+- **Pantalla de login:** Al acceder a la UI Streamlit se muestra un formulario de inicio de sesión obligatorio antes de mostrar cualquier funcionalidad.
+- **Tres perfiles de acceso:**
+  - **Consultor:** Solo pestaña de chat/consultas. Sin configuración, sin indexación.
+  - **Documentalista:** Chat + Editor de Documentos + Documentar Incidencia. Sin configuración, sin indexación.
+  - **Administrador:** Todas las pestañas + Configuración del Sistema + Indexación + Gestión de Usuarios.
+- **Usuarios predeterminados:** `consultor`, `documentalista` y `admin` creados automáticamente al iniciar.
+- **Pestaña Gestión de Usuarios (solo administrador):** Permite crear nuevos usuarios, listar existentes con su perfil y estado, y eliminar usuarios.
+- **Detección automática de perfil:** Al loguearse, la UI se reconfigura automáticamente mostrando solo las pestañas y controles autorizados para el perfil del usuario.
+- **Cierre de sesión:** Disponible desde la barra lateral.
+
+### 🔧 Flujo de Uso
+```bash
+# 1. Iniciar la UI Streamlit
+streamlit run src/ui/app.py
+
+# 2. Acceder a http://localhost:8501
+# 3. Iniciar sesión con uno de los usuarios predeterminados:
+#    - consultor / consultor123
+#    - documentalista / documentalista123
+#    - admin / admin123
+
+# 4. El administrador puede crear usuarios adicionales desde
+#    la pestaña "👥 Gestión de Usuarios"
+```
+
+---
 ## v0.9.7 (Configuración centralizada, Docker parametrizado y plantillas corregidas)
 **Fecha:** Diciembre 2026
 
