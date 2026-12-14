@@ -121,36 +121,45 @@ def validar_sistemas(sistemas: list) -> list:
 
 def frontmatter(
     cliente_nombre: str,
-    slug: str,
+    doc_id: str,
+    title: str,
     sistema: str,
     categoria: str,
     criticidad: str,
     tags: list,
-    link_to: list | str,
+    link_to: list | str | None,
     fecha: str,
+    status: str = "borrador",
+    version: str | None = None,
     autor: str = "Departamento TI",
 ) -> str:
-    """Genera el bloque YAML de frontmatter."""
+    """Genera el bloque YAML de frontmatter alineado con las plantillas de plantillas/."""
     lines = [
         "---",
-        f"id: {slug}",
-        f"title: {slug}",
+        f"id: {doc_id}",
+        f"title: {title}",
         f"cliente: {cliente_nombre}",
         f"sistema: {sistema}",
         f"categoria: {categoria}",
         f"criticidad: {criticidad}",
         f"autor: {autor}",
     ]
+    if version:
+        lines.append(f"version: {version}")
     lines.append("tags:")
     for t in tags:
         lines.append(f"  - \"{t}\"")
-    if isinstance(link_to, list):
+    if link_to is None:
+        lines.append("link_to: null")
+    elif isinstance(link_to, list):
         lines.append("link_to:")
         for l in link_to:
-            lines.append(f"  - {l}")
+            lines.append(f"  - \"{l}\"")
     else:
-        lines.append(f"link_to: {link_to}")
-    lines.append(f"fecha_actualizacion: {fecha}")
+        lines.append(f"link_to: \"{link_to}\"")
+    lines.append(f"status: {status}")
+    lines.append(f"creado: '{fecha}'")
+    lines.append(f"fecha_actualizacion: '{fecha}'")
     lines.append("---")
     return "\n".join(lines)
 
@@ -189,7 +198,7 @@ def crear_cliente(
     base.mkdir(parents=True, exist_ok=True)
 
     tag_cliente = f"#{slug.upper()}"
-    link_subsistemas = [f"[[{slug}_{s}]]" for s in sistemas]
+    link_subsistemas = [f"{slug}_{s}" for s in sistemas]
 
     # ==================== Archivo índice central ====================
     central_path = base / f"{slug}.md"
@@ -198,13 +207,16 @@ def crear_cliente(
     else:
         central_fm = frontmatter(
             cliente_nombre=cliente_nombre,
-            slug=slug,
+            doc_id=f"{slug}_central_001",
+            title=f"{cliente_nombre} - Base del Conocimiento",
             sistema="central",
             categoria="base_conocimiento",
             criticidad="alta",
             tags=[tag_cliente, "#red", "#central", "#infraestructura"],
-            link_to=link_subsistemas,
+            link_to=None,
             fecha=fecha,
+            status="activo",
+            version="1.0",
             autor=autor,
         )
         central_body = f"""# {cliente_nombre} - Base del Conocimiento
@@ -225,7 +237,13 @@ Sitio central de documentación para el cliente **{cliente_nombre}**. Este nodo 
 ## Incidencias destacadas
 
 <!-- Rellena aquí las incidencias del cliente {cliente_nombre} -->
+
+## Enlaces relacionados
+
 """
+        for s in sistemas:
+            central_body += f"- [[{slug}_{s}]]\n"
+
         central_path.write_text(central_fm + "\n\n" + central_body, encoding="utf-8")
         print(f"Creado: {central_path}")
 
@@ -239,20 +257,26 @@ Sitio central de documentación para el cliente **{cliente_nombre}**. Este nodo 
 
         sub_fm = frontmatter(
             cliente_nombre=cliente_nombre,
-            slug=slug,
+            doc_id=f"{slug}_{s}_001",
+            title=f"{cliente_nombre} - {meta['nombre']}",
             sistema=meta["nombre"],
             categoria=meta["categoria"],
             criticidad=meta["criticidad"],
             tags=[tag_cliente] + meta["tags"],
-            link_to=f"[[{slug}]]",
+            link_to=slug,
             fecha=fecha,
+            status="borrador",
             autor=autor,
         )
-        sub_body = f"""# {slug}_{s}
+        sub_body = f"""# {cliente_nombre} - {meta['nombre']}
 
 **Cronología de acciones sobre [[{slug}]].**
 
 <!-- Rellena aquí el conocimiento de {meta['nombre']} para {cliente_nombre} -->
+
+## Enlaces relacionados
+
+- [[{slug}]]
 """
         sub_path.write_text(sub_fm + "\n\n" + sub_body, encoding="utf-8")
         print(f"Creado: {sub_path}")
