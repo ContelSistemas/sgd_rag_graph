@@ -19,12 +19,14 @@ from src.documentation import DocumentationAgent
 settings = get_settings()
 
 # ---------------------------------------------------------------------------
-# CSS personalizado: aspecto moderno, corporativo y limpio
+# CSS personalizado: soporte dark / light mode con paleta corporativa
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
-    /* Colores base */
+    /* =====================================================================
+       Variables CSS — Modo Light (por defecto)
+       ===================================================================== */
     :root {
         --primary: #0E5AA6;
         --primary-dark: #0A3E6E;
@@ -33,19 +35,54 @@ st.markdown(
         --bg: #F8FAFC;
         --surface: #FFFFFF;
         --text: #0F172A;
+        --text-inverse: #FFFFFF;
         --muted: #64748B;
         --border: #E2E8F0;
         --success: #10B981;
         --warning: #F59E0B;
         --error: #EF4444;
+        --shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
 
-    /* Fondo general */
+    /* =====================================================================
+       Variables CSS — Modo Dark (gris oscuro + naranja)
+       ===================================================================== */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --primary: #FB923C;
+            --primary-dark: #EA580C;
+            --secondary: #34D399;
+            --accent: #FBBF24;
+            --bg: #0F172A;
+            --surface: #1E293B;
+            --text: #F1F5F9;
+            --text-inverse: #0F172A;
+            --muted: #94A3B8;
+            --border: #334155;
+            --success: #34D399;
+            --warning: #FBBF24;
+            --error: #F87171;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+    }
+
+    /* =====================================================================
+       Aplicación general
+       ===================================================================== */
     .stApp {
-        background-color: var(--bg);
+        background-color: var(--bg) !important;
+        color: var(--text) !important;
     }
 
-    /* Título principal */
+    .main .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
+
+    /* =====================================================================
+       Títulos
+       ===================================================================== */
     h1 {
         color: var(--primary-dark) !important;
         font-weight: 700 !important;
@@ -57,7 +94,9 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Sidebar más compacta y con fondo sutil */
+    /* =====================================================================
+       Sidebar
+       ===================================================================== */
     [data-testid="stSidebar"] {
         background-color: var(--surface) !important;
         border-right: 1px solid var(--border);
@@ -70,11 +109,13 @@ st.markdown(
         color: var(--primary-dark) !important;
     }
 
-    /* Botones primarios */
+    /* =====================================================================
+       Botones primarios
+       ===================================================================== */
     .stButton > button[kind="primary"] {
         background-color: var(--primary) !important;
         border: none !important;
-        color: white !important;
+        color: var(--text-inverse) !important;
         font-weight: 600 !important;
         border-radius: 8px !important;
         padding: 0.6rem 1.2rem !important;
@@ -85,14 +126,16 @@ st.markdown(
         background-color: var(--primary-dark) !important;
     }
 
-    /* Tarjetas de métrica */
+    /* =====================================================================
+       Tarjetas de métrica
+       ===================================================================== */
     .metric-card {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 1rem 1.25rem;
         margin-bottom: 0.75rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        box-shadow: var(--shadow);
     }
 
     .metric-card .label {
@@ -110,17 +153,21 @@ st.markdown(
         color: var(--text);
     }
 
-    /* Contenedores de chat más limpios */
+    /* =====================================================================
+       Contenedores de chat
+       ===================================================================== */
     .stChatMessage {
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 12px;
         padding: 1rem 1.25rem;
         margin-bottom: 0.75rem;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        box-shadow: var(--shadow);
     }
 
-    /* Separadores */
+    /* =====================================================================
+       Separadores
+       ===================================================================== */
     .divider {
         height: 1px;
         background: var(--border);
@@ -128,7 +175,9 @@ st.markdown(
         border: none;
     }
 
-    /* Badges de estado */
+    /* =====================================================================
+       Badges de estado
+       ===================================================================== */
     .badge {
         display: inline-block;
         padding: 0.15rem 0.6rem;
@@ -157,14 +206,9 @@ st.markdown(
         border: 1px solid #FCA5A5;
     }
 
-    /* Contenedor principal con padding */
-    .main .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-        max-width: 1200px;
-    }
-
-    /* Tabs más elegantes */
+    /* =====================================================================
+       Tabs
+       ===================================================================== */
     .stTabs [data-baseweb="tab-list"] {
         gap: 0.5rem;
         background: transparent;
@@ -181,22 +225,56 @@ st.markdown(
 
     .stTabs [aria-selected="true"] {
         background: var(--primary) !important;
-        color: white !important;
+        color: var(--text-inverse) !important;
         border-color: var(--primary) !important;
     }
 
-    /* Inputs y selects */
+    /* =====================================================================
+       Inputs y selects
+       ===================================================================== */
     .stSelectbox > div > div,
     .stTextInput > div > div,
     .stTextArea > div > div {
         border: 1px solid var(--border) !important;
         border-radius: 8px !important;
+        background: var(--surface) !important;
+        color: var(--text) !important;
     }
 
-    /* Alertas */
+    /* =====================================================================
+       Alertas
+       ===================================================================== */
     .stAlert {
         border-radius: 10px !important;
         border: 1px solid var(--border) !important;
+    }
+
+    /* =====================================================================
+       Encabezado principal (HTML personalizado)
+       ===================================================================== */
+    .app-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0.5rem;
+    }
+
+    .app-header .icon {
+        font-size: 2rem;
+    }
+
+    .app-header .title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .app-header .subtitle {
+        font-size: 1rem;
+        color: var(--muted);
+        margin: 0;
     }
     </style>
     """,
@@ -223,11 +301,11 @@ vector_store, graph_manager, retriever = init_rag_components()
 # ---------------------------------------------------------------------------
 st.markdown(
     """
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:0.5rem;">
-        <span style="font-size:2rem;">📚</span>
+    <div class="app-header">
+        <span class="icon">📚</span>
         <div>
-            <div style="font-size:1.75rem; font-weight:700; color:#0A3E6E; line-height:1.2;">Graph RAG para Base del Conocimiento</div>
-            <div style="font-size:1rem; color:#64748B;">Recuperación Aumentada por Grafo de Conocimiento y Búsqueda Vectorial · <i>On-Premise</i></div>
+            <div class="title">Graph RAG para Base del Conocimiento</div>
+            <div class="subtitle">Recuperación Aumentada por Grafo de Conocimiento y Búsqueda Vectorial · <i>On-Premise</i></div>
         </div>
     </div>
     """,
@@ -496,7 +574,7 @@ with tab_doc:
                             f"""
                             <div class="metric-card">
                                 <div class="label">ID</div>
-                                <div style="font-weight:600; color:#0A3E6E;">{fm.id}</div>
+                                <div style="font-weight:600; color:var(--primary-dark);">{fm.id}</div>
                                 <div class="label" style="margin-top:0.5rem;">Título</div>
                                 <div style="font-weight:600;">{fm.title}</div>
                                 <div class="label" style="margin-top:0.5rem;">Sistema</div>
