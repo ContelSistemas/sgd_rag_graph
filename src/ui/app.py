@@ -18,10 +18,195 @@ from src.documentation import DocumentationAgent
 
 settings = get_settings()
 
+# ---------------------------------------------------------------------------
+# CSS personalizado: aspecto moderno, corporativo y limpio
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <style>
+    /* Colores base */
+    :root {
+        --primary: #0E5AA6;
+        --primary-dark: #0A3E6E;
+        --secondary: #14B8A6;
+        --accent: #F59E0B;
+        --bg: #F8FAFC;
+        --surface: #FFFFFF;
+        --text: #0F172A;
+        --muted: #64748B;
+        --border: #E2E8F0;
+        --success: #10B981;
+        --warning: #F59E0B;
+        --error: #EF4444;
+    }
+
+    /* Fondo general */
+    .stApp {
+        background-color: var(--bg);
+    }
+
+    /* Título principal */
+    h1 {
+        color: var(--primary-dark) !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.5px;
+    }
+
+    h2, h3 {
+        color: var(--primary) !important;
+        font-weight: 600 !important;
+    }
+
+    /* Sidebar más compacta y con fondo sutil */
+    [data-testid="stSidebar"] {
+        background-color: var(--surface) !important;
+        border-right: 1px solid var(--border);
+    }
+
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] .stMarkdown h2,
+    [data-testid="stSidebar"] .stMarkdown h3 {
+        color: var(--primary-dark) !important;
+    }
+
+    /* Botones primarios */
+    .stButton > button[kind="primary"] {
+        background-color: var(--primary) !important;
+        border: none !important;
+        color: white !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+        padding: 0.6rem 1.2rem !important;
+        transition: background-color 0.2s;
+    }
+
+    .stButton > button[kind="primary"]:hover {
+        background-color: var(--primary-dark) !important;
+    }
+
+    /* Tarjetas de métrica */
+    .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .metric-card .label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .metric-card .value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    /* Contenedores de chat más limpios */
+    .stChatMessage {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    /* Separadores */
+    .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1.5rem 0;
+        border: none;
+    }
+
+    /* Badges de estado */
+    .badge {
+        display: inline-block;
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .badge-ok {
+        background: #D1FAE5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+
+    .badge-warn {
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FCD34D;
+    }
+
+    .badge-error {
+        background: #FEE2E2;
+        color: #991B1B;
+        border: 1px solid #FCA5A5;
+    }
+
+    /* Contenedor principal con padding */
+    .main .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
+
+    /* Tabs más elegantes */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 0.5rem;
+        background: transparent;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px 8px 0 0;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .stTabs [aria-selected="true"] {
+        background: var(--primary) !important;
+        color: white !important;
+        border-color: var(--primary) !important;
+    }
+
+    /* Inputs y selects */
+    .stSelectbox > div > div,
+    .stTextInput > div > div,
+    .stTextArea > div > div {
+        border: 1px solid var(--border) !important;
+        border-radius: 8px !important;
+    }
+
+    /* Alertas */
+    .stAlert {
+        border-radius: 10px !important;
+        border: 1px solid var(--border) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.set_page_config(
     page_title="Graph RAG para Base del Conocimiento - Interfaz Web On-Premise",
     page_icon="📚",
-    layout="wide"
+    layout="wide",
 )
 
 @st.cache_resource
@@ -33,27 +218,54 @@ def init_rag_components():
 
 vector_store, graph_manager, retriever = init_rag_components()
 
-st.title("📚 Graph RAG para Base del Conocimiento")
-st.markdown("Recuperación Aumentada por Grafo de Conocimiento y Búsqueda Vectorial (*On-Premise*)")
+# ---------------------------------------------------------------------------
+# Encabezado principal
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:0.5rem;">
+        <span style="font-size:2rem;">📚</span>
+        <div>
+            <div style="font-size:1.75rem; font-weight:700; color:#0A3E6E; line-height:1.2;">Graph RAG para Base del Conocimiento</div>
+            <div style="font-size:1rem; color:#64748B;">Recuperación Aumentada por Grafo de Conocimiento y Búsqueda Vectorial · <i>On-Premise</i></div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 tab_chat, tab_editor, tab_doc = st.tabs(["💬 Asistente Base del Conocimiento", "📝 Editor Documentos", "📄 Documentar Incidencia"])
 
+# ===========================================================================
+# TAB: CHAT
+# ===========================================================================
 with tab_chat:
     # Sidebar para configuración
     with st.sidebar:
-        st.header("⚙️ Configuración del Sistema")
-        
-        backend = st.selectbox("Backend LLM", ["llamacpp", "ollama"], index=0 if settings.llm_backend == "llamacpp" else 1)
+        st.markdown(
+            "<div style='display:flex;align-items:center;gap:8px;margin-bottom:1rem;'>"
+            "<span style='font-size:1.5rem;'>⚙️</span>"
+            "<h2 style='margin:0;'>Configuración</h2>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+        backend = st.selectbox(
+            "Backend LLM",
+            ["llamacpp", "ollama"],
+            index=0 if settings.llm_backend == "llamacpp" else 1,
+        )
         base_url = st.text_input("URL Base del LLM", value=settings.llm_base_url)
         timeout = st.slider("Timeout (segundos)", 30, settings.api_max_timeout, settings.llm_timeout)
-        
+
         st.markdown("---")
+
         top_k = st.slider("Fragmentos Top-K", 1, 20, settings.default_top_k)
         graph_radius = st.slider("Radio del Grafo", 0, 5, settings.default_graph_radius)
-        
+
         st.markdown("---")
-        st.subheader("🔄 Ingesta / Indexación")
-        if st.button("Ejecutar Indexación Base del Conocimiento", type="primary"):
+        st.markdown("### 🔄 Ingesta / Indexación")
+        if st.button("Ejecutar Indexación Base del Conocimiento", type="primary", use_container_width=True):
             with st.spinner("Indexando documentos Markdown y actualizando grafo..."):
                 try:
                     indexer = KnowledgeBaseIndexer(data_dir=settings.data_dir, vector_dir=settings.vector_store_dir)
@@ -66,10 +278,55 @@ with tab_chat:
                     st.error(f"Error en indexación: {e}")
 
         st.markdown("---")
-        st.info(f"📊 Estadísticas del Grafo:\n- Nodos: {len(graph_manager.graph.nodes)}\n- Relaciones: {len(graph_manager.graph.edges)}")
+        st.markdown("### 📊 Estadísticas del Grafo")
+
+        num_nodes = len(graph_manager.graph.nodes)
+        num_edges = len(graph_manager.graph.edges)
+
+        m1, m2 = st.columns(2)
+        with m1:
+            st.markdown(
+                f"""
+                <div class="metric-card">
+                    <div class="label">Nodos</div>
+                    <div class="value">{num_nodes}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with m2:
+            st.markdown(
+                f"""
+                <div class="metric-card">
+                    <div class="label">Relaciones</div>
+                    <div class="value">{num_edges}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        # Indicador de estado del backend
+        st.markdown("---")
+        st.markdown("### 🔌 Estado del Backend")
+        st.markdown(
+            f"""
+            <div class="metric-card">
+                <div class="label">Backend</div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="badge badge-ok">● Activo</span>
+                    <span style="font-size:0.85rem; color:#64748B;">{backend}</span>
+                </div>
+                <div style="font-size:0.8rem; color:#64748B; margin-top:0.25rem;">{base_url}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # Sección principal de Chat / Consultas
-    st.subheader("💬 Asistente de Consultas de la Base del Conocimiento")
+    st.markdown(
+        "<h2 style='margin-top:0;'>💬 Asistente de Consultas de la Base del Conocimiento</h2>",
+        unsafe_allow_html=True,
+    )
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -99,9 +356,9 @@ with tab_chat:
                         repeat_penalty=settings.llm_repeat_penalty,
                     )
                     answer = llm.generate_response(prompt, contexts)
-                    
+
                     st.markdown(answer)
-                    
+
                     st.session_state.messages.append({
                         "role": "assistant",
                         "content": answer,
@@ -111,11 +368,20 @@ with tab_chat:
                     st.error(err_msg)
                     st.session_state.messages.append({"role": "assistant", "content": err_msg})
 
+# ===========================================================================
+# TAB: EDITOR
+# ===========================================================================
 with tab_editor:
     render_markdown_editor()
 
+# ===========================================================================
+# TAB: DOCUMENTAR INCIDENCIA
+# ===========================================================================
 with tab_doc:
-    st.subheader("📄 Documentar Incidencia")
+    st.markdown(
+        "<h2 style='margin-top:0;'>📄 Documentar Incidencia</h2>",
+        unsafe_allow_html=True,
+    )
     st.markdown(
         "Entrega el **caso**, las **pruebas** y la **resolución** de una incidencia. "
         "El agente, con ayuda del LLM local, organiza la información en el esquema de "
@@ -159,7 +425,7 @@ with tab_doc:
             key="doc_n_predict",
         )
 
-    st.markdown("---")
+    st.markdown('<hr class="divider">', unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
     with col1:
@@ -198,7 +464,7 @@ with tab_doc:
             key="doc_overwrite",
         )
 
-    if st.button("🤖 Organizar con el LLM local", type="primary", key="doc_organize"):
+    if st.button("🤖 Organizar con el LLM local", type="primary", key="doc_organize", use_container_width=True):
         if not (caso and pruebas and resolucion):
             st.error("Por favor, rellena caso, pruebas y resolución antes de organizar.")
         else:
@@ -226,18 +492,49 @@ with tab_doc:
 
                     meta_col1, meta_col2, meta_col3 = st.columns(3)
                     with meta_col1:
-                        st.write(f"**ID:** {fm.id}")
-                        st.write(f"**Título:** {fm.title}")
-                        st.write(f"**Sistema:** {fm.sistema}")
+                        st.markdown(
+                            f"""
+                            <div class="metric-card">
+                                <div class="label">ID</div>
+                                <div style="font-weight:600; color:#0A3E6E;">{fm.id}</div>
+                                <div class="label" style="margin-top:0.5rem;">Título</div>
+                                <div style="font-weight:600;">{fm.title}</div>
+                                <div class="label" style="margin-top:0.5rem;">Sistema</div>
+                                <div style="font-weight:600;">{fm.sistema}</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
                     with meta_col2:
-                        st.write(f"**Categoría:** {fm.categoria}")
-                        st.write(f"**Criticidad:** {fm.criticidad}")
-                        st.write(f"**Tipo:** {fm.tipo}")
+                        st.markdown(
+                            f"""
+                            <div class="metric-card">
+                                <div class="label">Categoría</div>
+                                <div style="font-weight:600;">{fm.categoria}</div>
+                                <div class="label" style="margin-top:0.5rem;">Criticidad</div>
+                                <div style="font-weight:600;">{fm.criticidad}</div>
+                                <div class="label" style="margin-top:0.5rem;">Tipo</div>
+                                <div style="font-weight:600;">{fm.tipo}</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
                     with meta_col3:
-                        st.write(f"**Clientes:** {', '.join(fm.clientes_afectados) or '(ninguno)'}")
-                        st.write(f"**Tags:** {', '.join(fm.tags) or '(ninguno)'}")
-                        st.write(f"**F. detección:** {fm.fecha_deteccion}")
-                        st.write(f"**F. actualización:** {fm.fecha_actualizacion}")
+                        st.markdown(
+                            f"""
+                            <div class="metric-card">
+                                <div class="label">Clientes afectados</div>
+                                <div style="font-weight:600;">{', '.join(fm.clientes_afectados) or '(ninguno)'}</div>
+                                <div class="label" style="margin-top:0.5rem;">Tags</div>
+                                <div style="font-weight:600;">{', '.join(fm.tags) or '(ninguno)'}</div>
+                                <div class="label" style="margin-top:0.5rem;">F. detección</div>
+                                <div style="font-weight:600;">{fm.fecha_deteccion}</div>
+                                <div class="label" style="margin-top:0.5rem;">F. actualización</div>
+                                <div style="font-weight:600;">{fm.fecha_actualizacion}</div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
 
                     st.markdown("### 📄 Cuerpo Markdown")
                     st.code(result.body, language="markdown")
