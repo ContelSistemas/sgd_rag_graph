@@ -1,12 +1,21 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Directorio raíz del proyecto. settings.py vive en src/config/, así que
+# subimos tres niveles para llegar a la raíz y localizar el .env allí.
+# Esto garantiza que el .env se lea siempre desde la raíz del proyecto
+# independientemente del directorio desde el que se lance el comando
+# (muy importante en Windows).
+_BASE_DIR = Path(__file__).resolve().parent.parent.parent
+_ENV_FILE = str(_BASE_DIR / ".env") if (_BASE_DIR / ".env").exists() else None
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_ENV_FILE,
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -49,6 +58,18 @@ class Settings(BaseSettings):
     # Retrieval defaults
     default_top_k: int = 20
     default_graph_radius: int = 1
+
+    # Indexing / chunking
+    chunk_max_size: int = 1000
+
+    # Prompt context limits (for generation)
+    max_context_chars: int = 3000
+    max_chunk_chars: int = 800
+
+    # Retriever limits
+    max_contexts_per_source: int = 5
+    max_distinct_sources: int = 4
+    max_distinct_sources_with_client: int = 2
 
 
 @lru_cache

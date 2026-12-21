@@ -197,12 +197,44 @@ Luego referenciar el caso desde cualquier cliente vía wiki link:
 | `EXTRACTION_TEMPERATURE` | `0.1` | Temperature for extraction LLM |
 | `EXTRACTION_MAX_TOKENS` | `512` | Max tokens for extraction LLM |
 | `ENTITY_SIMILARITY_THRESHOLD` | `0.9` | Threshold to merge duplicate entities |
+| `CHUNK_MAX_SIZE` | `1000` | Max characters per chunk when indexing documents |
+| `MAX_CONTEXT_CHARS` | `3000` | Max total characters of context sent to the LLM prompt |
+| `MAX_CHUNK_CHARS` | `800` | Max characters per chunk inside the LLM prompt |
+| `MAX_CONTEXTS_PER_SOURCE` | `5` | Max chunks retrieved from the same source document |
+| `MAX_DISTINCT_SOURCES` | `4` | Max distinct source documents considered |
+| `MAX_DISTINCT_SOURCES_WITH_CLIENT` | `2` | Max distinct sources when a client is detected in the query |
+
+## Ajuste del tamaño de contexto (respuestas cortas)
+
+Si las respuestas del LLM son muy cortas o escuetas, aumenta el contexto que se le envía en el prompt desde `.env`:
+
+1. Sube `MAX_CONTEXT_CHARS` (p. ej. `6000` o `9000`) para permitir más fragmentos en el prompt.
+2. Sube `MAX_CHUNK_CHARS` (p. ej. `1200` o `1500`) para que cada fragmento aporte más texto.
+3. Sube `DEFAULT_TOP_K` para recuperar más fragmentos (máx. 20 en la API).
+4. Si usas un modelo con ventana de contexto grande, sube también `LLM_CTX_SIZE` (solo informativo; el recorte real lo hacen `MAX_CONTEXT_CHARS` / `MAX_CHUNK_CHARS`).
+
+> **Ojo:** aumentar el contexto consume más RAM en el servidor LLM y puede saturar la ventana del modelo si excedes `LLM_CTX_SIZE`. Prueba de forma incremental.
 
 ## LLM Backends
 - **llama.cpp**: `llama-server -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M -c 4096 --port 8080 --alias llama-3.2-3b` (recomendado para v0.9.5+)
 - **Ollama**: `ollama serve && ollama pull qwen2.5:3b`
 - Configure in code: `LocalLLMClient(backend="llamacpp", base_url="http://localhost:8080", timeout=300)`
 - Current alias in `.env`: `LLM_MODEL_NAME=llama-3.2-3b`
+
+## Modelo LLM — una sola fuente de verdad (`.env`)
+
+El modelo LLM se define en **un solo lugar**: la variable `LLM_MODEL_NAME` del archivo `.env` (raíz del proyecto). Todos los componentes (API, Streamlit, TUI, chat CLI, demo, extractor de entidades y agente de documentación) leen `settings.llm_model_name`, por lo que **no hace falta tocar ningún archivo Python** para cambiar de modelo.
+
+### Cómo aplicar un cambio de modelo
+
+1. Edita `LLM_MODEL_NAME` en `.env`.
+2. **Reinicia el proceso/cliente** (la configuración se carga una vez con `lru_cache` y no se recarga mientras el proceso esté vivo).
+3. Si usas **llama.cpp (`llama-server`)**, el modelo se fija al arrancar el servidor (`llama-server -m/--alias`). El cliente solo envía el prompt, así que cambiar `LLM_MODEL_NAME` en `.env` **no** cambia el modelo que sirve `llama-server`: debes reiniciar `llama-server` con el modelo deseado.
+4. Si usas **Ollama**, el modelo se envía en cada petición, por lo que basta con cambiar `.env` y reiniciar el cliente.
+
+### ¿Por qué antes fallaba en Windows?
+
+Antes, `pydantic-settings` buscaba el `.env` relativo al directorio de trabajo actual. Si lanzabas el comando desde otra carpeta, no encontraba el `.env`, caía en el valor por defecto hardcodeado (`qwen2.5-3b-instruct`) y el cliente buscaba un modelo que no tenías local. Ahora `src/config/settings.py` resuelve el `.env` siempre desde la raíz del proyecto, independientemente de dónde se ejecute.
 
 ## Opción A vs Opción C (Extracción de Entidades)
 

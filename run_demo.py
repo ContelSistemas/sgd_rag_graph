@@ -1,16 +1,19 @@
 from pathlib import Path
+from src.config import get_settings
 from src.vectorstore.indexer import KnowledgeBaseIndexer
 from src.retrieval.hybrid import HybridRetriever
 from src.vectorstore.store import VectorStoreManager
 from src.graph.manager import KnowledgeGraphManager
 from src.generation.local_llm import LocalLLMClient
 
+settings = get_settings()
+
 def main():
-    print("=== Graph RAG para Base del Conocimiento - Demostración de Integración E2E (Fase 5) ===")
+    print("=== Graph RAG para Base del Conocimiento - Demostración de Integración E2E ===")
     
     # 1. Indexación de documentos de la Base del Conocimiento
-    print("\n[1] Iniciando indexación de documentos en 'data/'...")
-    indexer = KnowledgeBaseIndexer(data_dir="data", vector_dir="data/vectorstore")
+    print("\n[1] Iniciando indexación de documentos en '{}'...".format(settings.data_dir))
+    indexer = KnowledgeBaseIndexer(data_dir=settings.data_dir, vector_dir=settings.vector_store_dir)
     total_chunks = indexer.run_indexing()
     print(f" -> Indexación completada. Total de chunks indexados: {total_chunks}")
     print(f" -> Nodos en el grafo de conocimiento: {len(indexer.graph_manager.graph.nodes)}")
@@ -21,7 +24,7 @@ def main():
     
     query = "¿Cuándo se bloqueó la OLT?"
     print(f" -> Consulta: '{query}'")
-    results = retriever.retrieve(query, top_k=3, graph_radius=1)
+    results = retriever.retrieve(query, top_k=settings.default_top_k, graph_radius=settings.default_graph_radius)
     print(f" -> Fragmentos y contextos recuperados: {len(results)}")
     
     for i, res in enumerate(results, 1):
@@ -29,15 +32,17 @@ def main():
         print(f"        Extracto: {res['content'][:150]}...")
         
     # 3. Prueba de Generación LLM Local (Ollama / Llama.cpp)
-    print("\n[3] Probando cliente LLM Local (Llama.cpp en http://localhost:8080 / Ollama)...")
-    # Intentamos con Llama.cpp server en puerto 8080 (configurable timeout=300)
-    llm = LocalLLMClient(backend="llamacpp", base_url="http://localhost:8080", timeout=300)
+    print("\n[3] Probando cliente LLM Local...")
+    # Backend, base_url y modelo se toman de .env (una sola fuente de verdad)
+    llm = LocalLLMClient(backend=settings.llm_backend, base_url=settings.llm_base_url, timeout=settings.llm_timeout)
+    print(f" -> Backend: {settings.llm_backend} | URL: {settings.llm_base_url} | Modelo: {llm.model_name}")
     
     print(" -> Enviando consulta y contexto al motor LLM local...")
     response = llm.generate_response(query, results)
     print("\nRespuesta Generada por el LLM Local:\n")
     print(response)
     print("\n=== Demostración E2E Finalizada ===")
+    print(f"(Modelo LLM usado: {llm.model_name} — cambia LLM_MODEL_NAME en .env para usar otro.)")
 
 if __name__ == "__main__":
     main()

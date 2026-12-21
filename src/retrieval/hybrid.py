@@ -8,14 +8,14 @@ from src.graph.manager import KnowledgeGraphManager
 class HybridRetriever:
     """Motor de Recuperación Híbrida (Vectorial + Expansión de Contexto en Grafo)."""
 
-    MAX_CONTEXTS_PER_SOURCE = 5
-    MAX_DISTINCT_SOURCES = 4
-    MAX_DISTINCT_SOURCES_WITH_CLIENT = 2
-
     def __init__(self, vector_store: VectorStoreManager, graph_manager: KnowledgeGraphManager):
+        settings = get_settings()
         self.vector_store = vector_store
         self.graph_manager = graph_manager
-        self.max_contexts = get_settings().default_top_k
+        self.max_contexts = settings.default_top_k
+        self.max_contexts_per_source = settings.max_contexts_per_source
+        self.max_distinct_sources = settings.max_distinct_sources
+        self.max_distinct_sources_with_client = settings.max_distinct_sources_with_client
         self._client_slugs: Optional[Set[str]] = None
 
     def _content_hash(self, text: str) -> str:
@@ -112,7 +112,7 @@ class HybridRetriever:
             source_path = entry.get("metadata", {}).get("source_path", "")
             if chunk_id in seen_chunk_ids or content_hash in seen_content_hashes:
                 return False
-            if source_path and source_count.get(source_path, 0) >= self.MAX_CONTEXTS_PER_SOURCE:
+            if source_path and source_count.get(source_path, 0) >= self.max_contexts_per_source:
                 return False
             # Filtrar placeholders vacíos (excepto si es el único resultado del cliente)
             if _is_placeholder(content):

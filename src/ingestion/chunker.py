@@ -1,12 +1,17 @@
 import re
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+
+from src.config import get_settings
+
 
 class HierarchicalMarkdownChunker:
     """Fragmentador de documentos Markdown respetando la jerarquía de encabezados (#, ##, ###)."""
 
     HEADING_REGEX = re.compile(r'^(#{1,6})\s+(.+)$', re.MULTILINE)
 
-    def chunk_document(self, parsed_doc: Dict[str, Any], max_chunk_size: int = 1000) -> List[Dict[str, Any]]:
+    def chunk_document(self, parsed_doc: Dict[str, Any], max_chunk_size: Optional[int] = None) -> List[Dict[str, Any]]:
+        settings = get_settings()
+        max_chunk_size = max_chunk_size or settings.chunk_max_size
         content = parsed_doc.get("content", "")
         source_path = parsed_doc.get("source_path", "")
         frontmatter = parsed_doc.get("frontmatter", {})

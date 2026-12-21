@@ -21,12 +21,13 @@ class LocalLLMClient:
         self.repeat_penalty = repeat_penalty if repeat_penalty is not None else settings.llm_repeat_penalty
 
     def _build_prompt(self, query: str, context_chunks: List[Dict[str, Any]]) -> str:
+        settings = get_settings()
         context_text = "\n\n".join([
-            f"[{c.get('metadata', {}).get('title', 'Sin título')}] {c['content'][:800]}"
+            f"[{c.get('metadata', {}).get('title', 'Sin título')}] {c['content'][:settings.max_chunk_chars]}"
             for c in context_chunks
         ])
-        if len(context_text) > 3000:
-            context_text = context_text[:3000] + "\n..."
+        if len(context_text) > settings.max_context_chars:
+            context_text = context_text[:settings.max_context_chars] + "\n..."
         return f"""Eres un asistente experto para la Base del Conocimiento. Responde usando SOLO el contexto provisto.
 
 Instrucciones obligatorias:

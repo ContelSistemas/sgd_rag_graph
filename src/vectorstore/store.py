@@ -14,14 +14,19 @@ try:
 except ImportError:
     HAS_SENTENCE_TRANSFORMERS = False
 
+from src.config import get_settings
+
+
 class VectorStoreManager:
     """Gestor de base de datos vectorial local (ChromaDB) y embeddings locales (SentenceTransformers)."""
 
-    def __init__(self, persist_directory: str = "data/vectorstore", model_name: str = "all-MiniLM-L6-v2"):
+    def __init__(self, persist_directory: str = "data/vectorstore", model_name: Optional[str] = None):
+        settings = get_settings()
         self.persist_directory = persist_directory
         os.makedirs(persist_directory, exist_ok=True)
-        
-        self.encoder = SentenceTransformer(model_name) if HAS_SENTENCE_TRANSFORMERS else None
+
+        # El modelo de embeddings se toma de settings (una sola fuente de verdad en .env)
+        self.encoder = SentenceTransformer(model_name or settings.embedding_model) if HAS_SENTENCE_TRANSFORMERS else None
         
         if HAS_CHROMADB:
             self.client = chromadb.PersistentClient(path=persist_directory)
