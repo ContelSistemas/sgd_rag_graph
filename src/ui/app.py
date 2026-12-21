@@ -236,6 +236,13 @@ if "chat" in pestañas_disponibles:
 
         st.subheader("💬 Asistente de Consultas de la Base del Conocimiento")
 
+        # Botón para borrar la conversación y empezar de nuevo
+        col_chat, col_borrar = st.columns([6, 1])
+        with col_borrar:
+            if st.button("🗑️ Borrar conversación", key="borrar_conversacion", use_container_width=True, type="secondary"):
+                st.session_state.messages = []
+                st.rerun()
+
         if "messages" not in st.session_state:
             st.session_state.messages = []
 
