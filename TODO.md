@@ -264,3 +264,51 @@ PYTHONPATH=. python3 src/ui/tui.py
 
 ### Requisito
 La TUI requiere el servidor LLM local levantado en `http://localhost:8080`.
+
+---
+
+## Centralización completa de configuración en `.env` (v0.9.6-zeta — Completado)
+
+### ¿Qué se hizo?
+Toda la configuración del proyecto vive ahora en `.env` como única fuente de verdad. Se eliminaron valores hardcodeados en el código Python y el `.env` se resuelve siempre desde la raíz del proyecto.
+
+### Nuevas variables en `.env`
+| Variable | Default | Descripción |
+|----------|---------|-------------|
+| `CHUNK_MAX_SIZE` | 1000 | Máximo de caracteres por chunk al indexar documentos |
+| `MAX_CONTEXT_CHARS` | 3000 | Máximo total de caracteres de contexto enviado al LLM en el prompt |
+| `MAX_CHUNK_CHARS` | 800 | Máximo de caracteres por chunk dentro del prompt del LLM |
+| `MAX_CONTEXTS_PER_SOURCE` | 5 | Máximo de chunks recuperados de un mismo documento fuente |
+| `MAX_DISTINCT_SOURCES` | 4 | Máximo de documentos fuente distintos considerados |
+| `MAX_DISTINCT_SOURCES_WITH_CLIENT` | 2 | Máximo de fuentes distintas cuando se detecta un cliente en la consulta |
+
+### ¿Por qué?
+- Si las respuestas del LLM son muy cortas o escuetas, aumentar `MAX_CONTEXT_CHARS` (ej. 6000) y `MAX_CHUNK_CHARS` (ej. 1200) para enviar más contexto al modelo.
+- El `.env` se resuelve desde la raíz del proyecto (`src/config/settings.py` calcula la ruta relativa a su propia ubicación), no desde el directorio de trabajo actual. Esto soluciona el error en Windows donde, al lanzar desde otra carpeta, no se encontraba el `.env` y se usaban valores por defecto hardcodeados.
+
+### Archivos involucrados
+| Archivo | Cambio |
+|---------|--------|
+| `src/config/settings.py` | Nueva resolución de `.env` desde raíz del proyecto + las 6 variables nuevas |
+| `src/vectorstore/store.py` | `embedding_model` leído de `settings` en lugar de hardcodear |
+| `src/ingestion/chunker.py` | `chunk_max_size` leído de `settings.chunk_max_size` |
+| `src/retrieval/hybrid.py` | Límites del retriever leídos de `settings` (no constantes de clase) |
+| `src/generation/local_llm.py` | `max_context_chars` / `max_chunk_chars` leídos de `settings` |
+| `run_chat.py` | Backend, base_url y modelo desde `.env` |
+| `run_demo.py` | Todo desde `.env` |
+| `.env` / `.env.example` | Todas las nuevas variables documentadas |
+
+---
+
+## UI Streamlit — Borrar conversación (v0.9.6-zeta — Completado)
+
+### ¿Qué se hizo?
+Se agregó un botón **"🗑️ Borrar conversación"** en la pestaña de chat de la UI Streamlit (`src/ui/app.py`) que:
+- Limpia `st.session_state.messages` (borra todo el historial).
+- Recarga la app con `st.rerun()` para mostrar el chat vacío.
+- Permite iniciar una conversación nueva sin recargar la página completa ni reiniciar el servidor.
+
+### Archivos involucrados
+| Archivo | Cambio |
+|---------|--------|
+| `src/ui/app.py` | Botón "🗑️ Borrar conversación" en la pestaña de chat |

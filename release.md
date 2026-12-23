@@ -1,5 +1,46 @@
 # Notas de Versión - Graph RAG para Base del Conocimiento
 
+## v0.9.6-zeta (Centralización completa de configuración en .env y botón Borrar conversación en UI)
+**Fecha:** Diciembre 2026
+
+### 📋 Resumen de la Versión
+Se centraliza toda la configuración del proyecto en el archivo `.env` como única fuente de verdad, eliminando valores hardcodeados en el código Python y asegurando que el `.env` se resuelva siempre desde la raíz del proyecto (solucionando el problema en Windows donde el archivo no se encontraba al ejecutar desde otro directorio). Además, se añade un botón "🗑️ Borrar conversación" en la pestaña de chat de la UI Streamlit para limpiar el historial y empezar una conversación nueva sin recargar la página.
+
+### ✨ Novedades y Componentes Implementados
+- **Centralización completa en `.env` (`src/config/settings.py`, `src/vectorstore/store.py`, `src/ingestion/chunker.py`, `src/retrieval/hybrid.py`, `src/generation/local_llm.py`, `run_chat.py`, `run_demo.py`):**
+  - `CHUNK_MAX_SIZE` (default: 1000) — máximo de caracteres por chunk al indexar.
+  - `MAX_CONTEXT_CHARS` (default: 3000) — máximo total de caracteres de contexto enviado al LLM en el prompt.
+  - `MAX_CHUNK_CHARS` (default: 800) — máximo de caracteres por chunk dentro del prompt del LLM.
+  - `MAX_CONTEXTS_PER_SOURCE` (default: 5) — tope de chunks recuperados de un mismo documento fuente.
+  - `MAX_DISTINCT_SOURCES` (default: 4) — tope de documentos fuente distintos considerados.
+  - `MAX_DISTINCT_SOURCES_WITH_CLIENT` (default: 2) — tope de fuentes distintas cuando se detecta un cliente en la consulta.
+- **Resolución de `.env` desde la raíz del proyecto:** `src/config/settings.py` ahora calcula la ruta del `.env` relativa a la ubicación del archivo `settings.py` (raíz del proyecto), no al directorio de trabajo actual. Esto evita que en Windows (y en general) se use un valor por defecto hardcodeado cuando se lanza el comando desde otra carpeta.
+- **`.env` y `.env.example` actualizados:** Todas las nuevas variables documentadas con comentarios detallados, incluyendo las 4 opciones de backend (Windows/Linux × Ollama/llama.cpp) y explicación de por qué aumentar `MAX_CONTEXT_CHARS` / `MAX_CHUNK_CHARS` si las respuestas son muy cortas.
+- **Streamlit UI — Borrar conversación (`src/ui/app.py`):** Botón "🗑️ Borrar conversación" en la pestaña de chat que limpia `st.session_state.messages` y recarga la app con `st.rerun()`.
+- **Documentación:** `AGENTS.md`, `README.md` y `release.md` actualizados con las nuevas variables, el flujo de cambio de modelo y el botón de borrar conversación.
+
+### 🔧 Flujo de Uso
+```bash
+# 1. Copiar plantilla y configurar .env
+cp .env.example .env
+# Editar .env: ajustar LLM_MODEL_NAME, LLM_BACKEND, LLM_BASE_URL y las nuevas variables de contexto según el hardware
+
+# 2. Si las respuestas son muy cortas, aumentar contexto (ejemplo para hardware con más RAM):
+# MAX_CONTEXT_CHARS=6000
+# MAX_CHUNK_CHARS=1200
+
+# 3. Reiniciar el cliente/servidor para que surta efecto
+# 4. Usar la UI Streamlit y pulsar "🗑️ Borrar conversación" para limpiar el chat
+streamlit run src/ui/app.py
+```
+
+### ⚠️ Nota Importante
+- `.env` **no se versiona** (está en `.gitignore`). Solo `.env.example` viaja en el repositorio.
+- Tras editar `.env`, es necesario reiniciar el proceso/cliente porque la configuración se carga una vez con `lru_cache`.
+- Si cambias el modelo de embeddings (`EMBEDDING_MODEL`), recuerda reindexar (`rm -rf data/vectorstore`).
+
+---
+
 ## v0.9.6-epsilon (Script extendido de creación de clientes y estructura de directorios)
 **Fecha:** Octubre 2026
 

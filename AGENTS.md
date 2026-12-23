@@ -54,7 +54,7 @@ docker-compose --profile ui up --build
 | LLM Extractor | `src/graph/extractor.py` | Optional entity/relation extraction with JSON-forced LLM output |
 | Documentation Agent | `src/documentation/agent.py` | Organizes incident notes (case/evidence/resolution) via local LLM into frontmatter + Markdown in `data/incidencias/` |
 | REST API | `src/api/main.py` | FastAPI: `/health`, `/index`, `/query`, `/documentar-incidencia` |
-| Streamlit UI | `src/ui/app.py` | Web interface with config sidebar + "Documentar Incidencia" tab |
+| Streamlit UI | `src/ui/app.py` | Web interface with config sidebar + "Documentar Incidencia" tab + **🗑️ Borrar conversación** |
 | Crear Estructura/Clientes | `scripts/crear_estructura.py` | Creates directories and initial Markdown documents per client and system; validates systems, idempotent (`--force`), `--init-data-dir` |
 
 ## Data Layout
@@ -236,6 +236,14 @@ El modelo LLM se define en **un solo lugar**: la variable `LLM_MODEL_NAME` del a
 
 Antes, `pydantic-settings` buscaba el `.env` relativo al directorio de trabajo actual. Si lanzabas el comando desde otra carpeta, no encontraba el `.env`, caía en el valor por defecto hardcodeado (`qwen2.5-3b-instruct`) y el cliente buscaba un modelo que no tenías local. Ahora `src/config/settings.py` resuelve el `.env` siempre desde la raíz del proyecto, independientemente de dónde se ejecute.
 
+## UI Streamlit — Borrar conversación
+
+Desde la versión actual, la pestaña "💬 Asistente Base del Conocimiento" en `src/ui/app.py` incluye un botón **"🗑️ Borrar conversación"** a la derecha del título del chat. Al pulsarlo:
+
+- Limpia `st.session_state.messages` (borra todo el historial de preguntas y respuestas).
+- Recarga la app con `st.rerun()` para mostrar el chat vacío.
+- Permite iniciar una conversación nueva sin recargar la página completa ni reiniciar el servidor.
+
 ## Opción A vs Opción C (Extracción de Entidades)
 
 El proyecto soporta dos modos de despliegue:
@@ -296,3 +304,7 @@ Cuando una consulta menciona un cliente específico (ej. "villa cortes", "parque
 
 ## Sprint 1.6-epsilon Improvements (v0.9.6-epsilon — Completed)
 - **TUI wrapping fix** (`src/ui/tui.py`): Eliminado el parámetro `wrap=True` no soportado por `Log` en Textual 8.2.8 (causaba `TypeError` al lanzar `compose()`). `_write_wrapped` ahora usa `log_widget.size.width` (ancho real del widget `Log` dentro de la app, no el de la terminal externa) y escribe las líneas envueltas en un solo bloque para evitar líneas en blanco entre segmentos de un mismo párrafo. Preguntas y respuestas quedan separadas por línea en blanco; no hay scroll horizontal.
+
+## Sprint 1.6-zeta Improvements (v0.9.6-zeta — Completed)
+- **Centralización completa de configuración en `.env`** (`src/config/settings.py`, `src/vectorstore/store.py`, `src/ingestion/chunker.py`, `src/retrieval/hybrid.py`, `src/generation/local_llm.py`, `run_chat.py`, `run_demo.py`): `CHUNK_MAX_SIZE`, `MAX_CONTEXT_CHARS`, `MAX_CHUNK_CHARS`, `MAX_CONTEXTS_PER_SOURCE`, `MAX_DISTINCT_SOURCES`, `MAX_DISTINCT_SOURCES_WITH_CLIENT` se mueven de valores hardcodeados a variables de `.env`. El `.env` se resuelve siempre desde la raíz del proyecto (no desde el CWD), solucionando el error en Windows donde el `.env` no se encontraba y se usaban valores por defecto hardcodeados.
+- **Streamlit UI — Borrar conversación** (`src/ui/app.py`): Botón "🗑️ Borrar conversación" en la pestaña de chat que limpia `st.session_state.messages` y recarga la app con `st.rerun()`.

@@ -209,6 +209,13 @@ Para iniciar la interfaz gráfica de usuario web para consultas interactivas, co
 streamlit run src/ui/app.py
 ```
 
+En la pestaña **"💬 Asistente Base del Conocimiento"** encontrarás:
+
+- **Botón "🗑️ Borrar conversación"**: limpia todo el historial de preguntas y respuestas y permite iniciar una conversación nueva sin recargar la página completa ni reiniciar el servidor.
+- **Chat conversacional** con despliegue de fuentes y referencias a ficheros originales de la Base del Conocimiento.
+- **Configuración lateral** para administradores: backend LLM, URL, timeout, top-k y radio de grafo.
+- **Botón de indexación** para reindexar los documentos Markdown en tiempo real.
+
 Para levantar el servidor API REST en local y exponer los endpoints de consulta híbrida y indexación:
 
 ```bash
@@ -336,7 +343,12 @@ python3 run_chat.py llamacpp http://localhost:8080
 | `llm_temperature` | 0.3 | Menor variación, respuestas más deterministas |
 | `llm_ctx_size` | 4096 | Ventana de contexto ampliada |
 | `default_top_k` | 20 | Más fragmentos recuperados antes del filtrado |
-| `MAX_CONTEXTS_PER_SOURCE` (retriever) | 10 | Tope de contextos por fuente de documento |
+| `chunk_max_size` | 1000 | Máximo de caracteres por chunk al indexar |
+| `max_context_chars` | 3000 | Máximo total de caracteres de contexto al LLM |
+| `max_chunk_chars` | 800 | Máximo de caracteres por chunk dentro del prompt |
+| `max_contexts_per_source` | 5 | Tope de contextos por fuente de documento |
+| `max_distinct_sources` | 4 | Tope de documentos fuente distintos |
+| `max_distinct_sources_with_client` | 2 | Tope de fuentes cuando se detecta cliente en consulta |
 | `EMBEDDING_MODEL` | `paraphrase-multilingual-mpnet-base-v2` | Embeddings 768 dims, mejor para español y términos técnicos |
 | `extraction_enabled` | `false` | Extracción de entidades/relaciones por LLM durante el indexado (Opción C) |
 | `extraction_model` | `null` | Modelo LLM para extracción (usa `llm_model_name` si es null) |
@@ -715,3 +727,4 @@ Al iniciar el sistema por primera vez, se crean automáticamente los siguientes 
 13. **Sprint 1.6 (v0.9.6):** Extractor de Entidades y Relaciones con LLM (Opción A por defecto, Opción C opcional para producción). *(Completado)*
 14. **Sprint 1.6-delta (v0.9.6-delta):** Agente de Documentación de Incidencias, endpoint `POST /documentar-incidencia` y pestaña UI "Documentar Incidencia". *(Completado)*
 15. **Sprint 1.6-epsilon (v0.9.6-epsilon):** TUI: corrección de envuelto de líneas y eliminación de scroll horizontal en el widget `Log` (`src/ui/tui.py`). *(Completado)*
+16. **Sprint 1.6-zeta (v0.9.6-zeta):** Centralización completa de configuración en `.env` como única fuente de verdad (CHUNK_MAX_SIZE, MAX_CONTEXT_CHARS, MAX_CHUNK_CHARS, MAX_CONTEXTS_PER_SOURCE, etc.) y botón "🗑️ Borrar conversación" en la UI Streamlit. *(Completado)*
