@@ -143,7 +143,24 @@ llama-server -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M -c 4096 --port 8080
 
 #### Paso 2: Ajustar `.env`
 
-Copia `.env.example` a `.env` y descomenta la opción que corresponda (Windows/Linux + Ollama/llama.cpp).
+Copia `.env.example` a `.env` y edita las variables según tu entorno:
+
+```bash
+cp .env.example .env
+# Edita .env con tu editor preferido
+```
+
+**⚠️ Importante para Windows + Docker Compose:** dentro del contenedor, `localhost` se refiere al propio contenedor, no a tu máquina Windows. Por tanto, si el servidor LLM corre en Windows (fuera de Docker), debes usar `host.docker.internal`:
+
+| Tu entorno | `LLM_BACKEND` | `LLM_BASE_URL` |
+|------------|---------------|----------------|
+| Windows + Ollama + Docker | `ollama` | `http://host.docker.internal:11434` |
+| Windows + llama.cpp + Docker | `llamacpp` | `http://host.docker.internal:8080` |
+| Windows + Ollama + sin Docker | `ollama` | `http://localhost:11434` |
+| Windows + llama.cpp + sin Docker | `llamacpp` | `http://localhost:8080` |
+| Linux (con o sin Docker) | `ollama` / `llamacpp` | `http://localhost:11434` / `http://localhost:8080` |
+
+Además, asegúrate de que el servidor LLM en Windows esté escuchando en `0.0.0.0` (no solo en `localhost`) para que Docker Desktop pueda alcanzarlo a través de `host.docker.internal`.
 
 #### Paso 3: Levantar los contenedores
 
@@ -156,8 +173,6 @@ docker-compose up --build
 ```bash
 docker-compose --profile ui up --build
 ```
-
-El `docker-compose.yml` configura por defecto `LLM_BASE_URL=http://host.docker.internal:8080`. Si usas Ollama, cámbialo a `http://host.docker.internal:11434` tanto en `docker-compose.yml` como en `docker-compose.override.yml`.
 
 #### Paso 4: Verificar y usar
 

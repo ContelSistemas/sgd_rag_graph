@@ -204,6 +204,18 @@ Luego referenciar el caso desde cualquier cliente vía wiki link:
 | `MAX_DISTINCT_SOURCES` | `4` | Max distinct source documents considered |
 | `MAX_DISTINCT_SOURCES_WITH_CLIENT` | `2` | Max distinct sources when a client is detected in the query |
 
+### ⚠️ Docker Compose en Windows: `LLM_BASE_URL`
+
+Cuando despliegues con **Docker Compose en Windows**, el contenedor no puede alcanzar el servidor LLM usando `localhost`, porque `localhost` dentro del contenedor se refiere al propio contenedor, no a tu máquina Windows. Debes usar `host.docker.internal` para que el contenedor llegue al servidor LLM corriendo en Windows:
+
+| Entorno | `LLM_BASE_URL` para Ollama | `LLM_BASE_URL` para llama.cpp |
+|---------|---------------------------|------------------------------|
+| **Windows — sin Docker** (ejecutar directamente) | `http://localhost:11434` | `http://localhost:8080` |
+| **Windows — dentro de Docker Compose** | `http://host.docker.internal:11434` | `http://host.docker.internal:8080` |
+| **Linux** (con o sin Docker) | `http://localhost:11434` | `http://localhost:8080` |
+
+Además, asegúrate de que el servidor LLM en Windows esté escuchando en `0.0.0.0` (no solo en `localhost`) para que Docker Desktop pueda alcanzarlo a través de `host.docker.internal`.
+
 ## Ajuste del tamaño de contexto (respuestas cortas)
 
 Si las respuestas del LLM son muy cortas o escuetas, aumenta el contexto que se le envía en el prompt desde `.env`:
