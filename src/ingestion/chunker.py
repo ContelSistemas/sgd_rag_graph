@@ -5,9 +5,59 @@ from src.config import get_settings
 
 
 class HierarchicalMarkdownChunker:
-    """Fragmentador de documentos Markdown respetando la jerarquía de encabezados (#, ##, ###)."""
+    """Fragmentador de documentos Markdown respetando la jerarquía de encabezados (#, ##, ###)
+    y manteniendo los bloques de código intactos (sin partirlos)."""
 
     HEADING_REGEX = re.compile(r'^(#{1,6})\s+(.+)$', re.MULTILINE)
+    # Bloques de código cercados (fenced code blocks): ``` o ~~~ , opcionalmente con idioma
+    CODE_FENCE_REGEX = re.compile(r'^(```|~~~)(\w*)\s*$', re.MULTILINE)
+
+    def _code_block_char_ranges(self, content: str) -> List[tuple]:
+        """Devuelve lista de (start_char, end_char) de bloques de código cercados.
+        end_char es exclusivo e incluye la línea de cierre y su salto de línea."""
+        ranges: List[tuple] = []
+        lines = content.split('\n')
+
+        # Offsets de carácter de inicio de cada línea para mapear línea -> rango de caracteres
+        line_offsets: List[int] = []
+        offset = 0
+        for line in lines:
+            line_offsets.append(offset)
+            offset += len(line) + 1  # +1 por el '\n'
+
+        i = 0
+        while i < len(lines):
+            m = self.CODE_FENCE_REGEX.match(lines[i])
+            if m:
+                fence_char = m.group(1)
+                start_char = line_offsets[i]
+                end_char = None
+                j = i + 1
+                while j < len(lines):
+                    close_m = re.match(r'^(\s*)(' + re.escape(fence_char) + r')\s*$', lines[j])
+                    if close_m:
+                        end_char = line_offsets[j] + len(lines[j]) + 1  # incluir cierre + newline
+                        break
+                    j += 1
+                if end_char is None:
+                    end_char = len(content)  # bloque sin cierre: llevar hasta el final
+                ranges.append((start_char, end_char))
+                i = j + 1 if end_char is not None and j < len(lines) else len(lines)
+            else:
+                i += 1
+        return ranges
+
+    def _protect_code_blocks(self, start_pos: int, end_pos: int, content: str) -> tuple:
+        """Ajusta start_pos/end_pos para no partir ningún bloque de código.
+        Si un corte cae dentro de un bloque de código, lo extiende hasta el cierre."""
+        for (cb_start, cb_end) in self._code_block_char_ranges(content):
+            # Si start_pos cae dentro de un bloque, llevarlo al inicio del bloque
+            if cb_start < start_pos < cb_end:
+                start_pos = cb_start
+            # Si end_pos cae dentro de un bloque, extender hasta el cierre
+            if cb_start < end_pos < cb_end:
+                end_pos = cb_end
+        return start_pos, end_pos
 
     def chunk_document(self, parsed_doc: Dict[str, Any], max_chunk_size: Optional[int] = None) -> List[Dict[str, Any]]:
         settings = get_settings()
@@ -32,6 +82,8 @@ class HierarchicalMarkdownChunker:
         chunks = []
         intro_text = content[:matches[0].start()].strip()
         if intro_text:
+            intro_start, intro_end = self._protect_code_blocks(0, matches[0].start(), content)
+            intro_text = content[intro_start:intro_end].strip()
             chunks.append({
                 "chunk_id": f"{source_path}#intro",
                 "source_path": source_path,
@@ -53,6 +105,8 @@ class HierarchicalMarkdownChunker:
                     end_pos = matches[j].start()
                     break
             
+            # No partir bloques de código: extender el chunk si el corte cae dentro de uno
+            start_pos, end_pos = self._protect_code_blocks(start_pos, end_pos, content)
             chunk_content = content[start_pos:end_pos].strip()
             
             chunks.append({

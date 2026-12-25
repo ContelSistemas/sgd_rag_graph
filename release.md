@@ -1,5 +1,35 @@
 # Notas de Versión - Graph RAG para Base del Conocimiento
 
+## v0.9.7-alpha (Protección de Bloques de Código en el Chunker)
+**Fecha:** Diciembre 2026
+
+### 📋 Resumen de la Versión
+Se corrige el `HierarchicalMarkdownChunker` (`src/ingestion/chunker.py`) para que **no parta bloques de código cercados** (fenced code blocks con ` ``` ` o `~~~`) al fragmentar documentos Markdown. Anteriormente, si el corte de un chunk por encabezado caía dentro de un bloque de código, el bloque se dividía en dos chunks diferentes, rompiendo ejemplos técnicos y comandos. Ahora el chunker detecta los rangos de caracteres de cada bloque de código y ajusta los límites del chunk para extenderlos hasta el cierre del bloque, preservando la integridad del código.
+
+### ✨ Novedades y Componentes Implementados
+- **Detección de bloques de código (`src/ingestion/chunker.py`):** Nuevo método `_code_block_char_ranges()` que identifica todos los bloques de código cercados (` ``` ` y `~~~`) y devuelve sus rangos de caracteres (inicio y fin, incluyendo la línea de cierre).
+- **Protección de límites de chunk (`src/ingestion/chunker.py`):** Nuevo método `_protect_code_blocks()` que, dado un `start_pos`/`end_pos` de corte, los ajusta si caen dentro de un bloque de código: lleva el inicio al principio del bloque o extiende el final hasta el cierre.
+- **Aplicación en todos los chunks:** La protección se aplica tanto al chunk de introducción como a cada chunk de encabezado (`#`, `##`, `###`, etc.).
+- **Pruebas unitarias (`tests/test_chunker.py`):** 4 nuevos tests que verifican que bloques ```python, ~~~bash y ```json no se partan, ni en el cuerpo ni en la introducción, y que los límites de chunk se extiendan correctamente cuando el corte cae dentro de un bloque de código.
+
+### 🔧 Flujo de Uso
+```bash
+# Ejecutar pruebas unitarias del chunker
+PYTHONPATH=. pytest tests/test_chunker.py -v
+
+# Indexar documentos (los bloques de código se mantienen intactos)
+PYTHONPATH=. python3 -m src.vectorstore.indexer
+```
+
+### ⚠️ Nota Importante
+Esta mejora no requiere reindexar documentos existentes a menos que desees que los chunks ya indexados se regeneren con bloques de código protegidos. Para regenerar:
+```bash
+rm -rf data/vectorstore data/knowledge_graph.json
+PYTHONPATH=. python3 -m src.vectorstore.indexer
+```
+
+---
+
 ## v0.9.6-zeta (Centralización completa de configuración en .env y botón Borrar conversación en UI)
 **Fecha:** Diciembre 2026
 

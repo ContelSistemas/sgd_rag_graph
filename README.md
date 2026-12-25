@@ -8,6 +8,7 @@ Sistema avanzado de Recuperación Aumentada por Generación (RAG) basado en Graf
 
 - **Privacidad y Soberanía Total:** Procesamiento, indexación y ejecución de modelos totalmente locales, sin dependencias de APIs en la nube.
 - **Mantenimiento del Contexto Estructural:** Explotación de la topología documental subyacente en archivos Markdown (enlaces tipo wiki `[[enlace]]`, metadatos frontmatter y jerarquía de encabezados).
+- **Bloques de Código Intactos:** El chunker jerárquico (`src/ingestion/chunker.py`) detecta bloques de código cercados (` ``` ` y `~~~`) y **no los parte** entre chunks. Si el corte de un chunk cae dentro de un bloque de código, el límite se extiende hasta el cierre del bloque, preservando ejemplos técnicos y comandos completos.
 - **Recuperación Híbrida (Graph + Vector):**
   - **Búsqueda Vectorial Semántica:** Recuperación de fragmentos mediante similitud de coseno (dense retrieval) con embeddings ligeros locales.
   - **Búsqueda por Palabra Clave:** Búsqueda de texto exacto (`keyword_search`) sobre contenido de chunks para recuperar términos técnicos específicos (ej. puertos `XGE1/0/25`, IPs, VLANs) que embeddings semánticos pueden no encontrar.

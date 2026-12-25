@@ -312,3 +312,26 @@ Se agregó un botón **"🗑️ Borrar conversación"** en la pestaña de chat d
 | Archivo | Cambio |
 |---------|--------|
 | `src/ui/app.py` | Botón "🗑️ Borrar conversación" en la pestaña de chat |
+
+---
+
+## Protección de Bloques de Código en el Chunker (v0.9.7-alpha — Completado)
+
+### ¿Qué se hizo?
+El `HierarchicalMarkdownChunker` (`src/ingestion/chunker.py`) ahora **no parte bloques de código cercados** (fenced code blocks con ` ``` ` o `~~~`) al fragmentar documentos Markdown por encabezados. Antes de esta mejora, si el corte de un chunk caía dentro de un bloque de código, el bloque se dividía en dos chunks diferentes, rompiendo ejemplos técnicos y comandos.
+
+### Solución aplicada
+- **`_code_block_char_ranges()`**: Detecta todos los bloques de código cercados y devuelve sus rangos de caracteres (inicio y fin, incluyendo la línea de cierre).
+- **`_protect_code_blocks()`**: Ajusta `start_pos`/`end_pos` de cada corte de chunk. Si el inicio cae dentro de un bloque, lo lleva al principio del bloque; si el final cae dentro, lo extiende hasta el cierre del bloque.
+- Se aplica tanto al chunk de introducción como a cada chunk de encabezado (`#`, `##`, `###`, etc.).
+
+### Archivos involucrados
+| Archivo | Cambio |
+|---------|--------|
+| `src/ingestion/chunker.py` | Métodos `_code_block_char_ranges` y `_protect_code_blocks`; protección aplicada en `chunk_document` |
+| `tests/test_chunker.py` | 4 nuevos tests: `test_chunker_does_not_split_fenced_code_block`, `test_chunker_does_not_split_tilde_code_block`, `test_chunker_protects_code_block_at_chunk_boundary`, `test_chunker_protects_code_block_in_intro` |
+
+### Comando de prueba
+```bash
+PYTHONPATH=. pytest tests/test_chunker.py -v
+```
