@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Set
 from src.config import get_settings
 from src.ingestion.parser import MarkdownParser
 from src.ingestion.chunker import HierarchicalMarkdownChunker
@@ -26,12 +26,54 @@ class KnowledgeBaseIndexer:
                 print(f"Aviso: no se pudo inicializar el extractor LLM: {e}")
                 self.extractor = None
 
+    def _obtener_source_paths_en_chromadb(self) -> Set[str]:
+        """Devuelve el conjunto de source_paths que ya existen en ChromaDB."""
+        sources: Set[str] = set()
+        if not self.vector_store.collection:
+            return sources
+        try:
+            results = self.vector_store.collection.get()
+            if results and results.get("metadatas"):
+                for meta in results["metadatas"]:
+                    sp = meta.get("source_path")
+                    if sp:
+                        sources.add(str(sp))
+        except Exception:
+            pass
+        return sources
+
+    def _reconciliar_almacenes(self, archivos_en_disco: Set[str]) -> None:
+        """Sincroniza ChromaDB y el grafo con los archivos que realmente existen en disco.
+
+        - Elimina de ChromaDB los chunks de archivos que ya no están en disco.
+        - Elimina del grafo los nodos de documento cuyo archivo fuente desapareció,
+          junto con todas sus aristas (entrantes y salientes).
+        """
+        # 1. Limpiar ChromaDB: chunks de archivos eliminados
+        sources_en_chromadb = self._obtener_source_paths_en_chromadb()
+        sources_eliminadas = sources_en_chromadb - archivos_en_disco
+        for source_path in sources_eliminadas:
+            print(f"Reconciliación: eliminando chunks de archivo eliminado: {source_path}")
+            self.vector_store.delete_chunks_by_source(source_path)
+
+        # 2. Limpiar grafo: nodos de documento huérfanos (archivo no existe en disco)
+        for node_id, attrs in list(self.graph_manager.graph.nodes(data=True)):
+            source_path = attrs.get("source_path")
+            if source_path and str(source_path) not in archivos_en_disco:
+                print(f"Reconciliación: eliminando nodo huérfano del grafo: {node_id}")
+                self.graph_manager.remove_document_node(node_id)
+
     def run_indexing(self) -> int:
         if not self.data_dir.exists():
             return 0
 
-        total_chunks = 0
         md_files = [f for f in self.data_dir.glob("**/*.md") if f.is_file() and "vectorstore" not in f.parts]
+        archivos_en_disco = {str(f) for f in md_files}
+
+        # Reconciliar almacenes antes de indexar: limpiar documentos eliminados y huérfanos
+        self._reconciliar_almacenes(archivos_en_disco)
+
+        total_chunks = 0
 
         for file_path in md_files:
             try:

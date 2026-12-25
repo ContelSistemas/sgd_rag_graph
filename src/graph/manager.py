@@ -29,6 +29,13 @@ class KnowledgeGraphManager:
         if self.persist_path:
             self.save_to_json(self.persist_path)
 
+    def remove_document_node(self, doc_id: str) -> None:
+        """Elimina un nodo de documento y todas sus aristas (entrantes y salientes) del grafo."""
+        if self.graph.has_node(doc_id):
+            self.graph.remove_node(doc_id)
+            if self.persist_path:
+                self.save_to_json(self.persist_path)
+
     def save_to_json(self, filepath: str) -> None:
         """Guarda el grafo de conocimiento en un archivo JSON."""
         data = nx.node_link_data(self.graph, edges="edges")
