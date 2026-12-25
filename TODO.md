@@ -335,3 +335,30 @@ El `HierarchicalMarkdownChunker` (`src/ingestion/chunker.py`) ahora **no parte b
 ```bash
 PYTHONPATH=. pytest tests/test_chunker.py -v
 ```
+
+---
+
+## Próximos pasos para finalizar las mejoras (v0.9.7-beta — Pendiente)
+
+### Estado de las mejoras aplicadas
+| Mejora | Estado | Archivos |
+|--------|--------|----------|
+| Protección de bloques de código en el chunker | ✅ Completado | `src/ingestion/chunker.py`, `tests/test_chunker.py` |
+| Reconciliación de almacenes (documentos eliminados/huérfanos) | ✅ Completado | `src/vectorstore/indexer.py`, `src/graph/manager.py` |
+| Corrección de detección de backend LLM desde settings | ✅ Completado | `src/graph/extractor.py`, `src/documentation/agent.py` |
+| Reforzamiento del prompt para evitar copia literal | ✅ Completado | `src/generation/local_llm.py` |
+| Archivo `.env.example` | ✅ Completado | `.env.example` |
+| Documentación Docker/Windows `LLM_BASE_URL` | ✅ Completado | `README.md`, `AGENTS.md` |
+
+### Qué falta por hacer
+1. **Tests de integración para reconciliación de almacenes:** Agregar un test en `tests/` que verifique que al eliminar un archivo `.md` y reindexar, sus chunks se borran de ChromaDB y su nodo se elimina del grafo.
+2. **Test para extractor con backend desde settings:** Verificar que `LLMExtractor._call_llm` usa `get_settings().llm_backend` y no inspecciona la URL.
+3. **Completar variables en `.env.example`:** Añadir las variables que faltan y que se usan en `.env` local: `LLM_N_PREDICT`, `LLM_TEMPERATURE`, `LLM_CTX_SIZE`, `LLM_REPEAT_PENALTY`, `API_HOST`, `API_PORT`, `API_MAX_TIMEOUT`, `VECTOR_STORE_DIR`, `GRAPH_PERSIST_PATH`, `DATA_DIR`.
+4. **Healthcheck en docker-compose:** Añadir `healthcheck` al servicio `grafrac-api` para saber cuándo está listo en entornos Windows.
+5. **Post-procesamiento de respuestas (opcional):** Detectar copias literales del contexto en la respuesta del LLM y aplicar un filtro o reintento con temperatura más alta.
+6. **Actualizar `AGENTS.md`:** Añadir sección sobre la corrección del backend LLM y los nuevos pasos de despliegue en Docker Compose para Windows.
+
+### Comando de validación general
+```bash
+PYTHONPATH=. pytest tests/ -v
+```
