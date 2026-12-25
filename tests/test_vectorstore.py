@@ -2,8 +2,8 @@ import pytest
 from src.vectorstore.store import VectorStoreManager, HAS_CHROMADB, HAS_SENTENCE_TRANSFORMERS
 
 @pytest.mark.skipif(not (HAS_CHROMADB and HAS_SENTENCE_TRANSFORMERS), reason="ChromaDB o SentenceTransformers no instalados")
-def test_vector_store_mock():
-    store = VectorStoreManager(persist_directory="data/test_vectorstore")
+def test_vector_store_mock(tmp_path):
+    store = VectorStoreManager(persist_directory=str(tmp_path / "test_vectorstore"))
     
     chunks = [{
         "chunk_id": "test_chunk_1",
