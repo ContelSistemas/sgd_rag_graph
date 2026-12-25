@@ -4,8 +4,8 @@ services:
   grafrac-api:
     environment:
       - PYTHONUNBUFFERED=1
-      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
-      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_BACKEND=${LLM_BACKEND:-ollama}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434}
       - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
       - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
       - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}
@@ -33,8 +33,8 @@ services:
       - ./src:/app/src
     environment:
       - PYTHONUNBUFFERED=1
-      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
-      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_BACKEND=${LLM_BACKEND:-ollama}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434}
       - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
       - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
       - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}

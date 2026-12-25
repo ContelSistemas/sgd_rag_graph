@@ -112,7 +112,7 @@ Tu tarea es leer el siguiente fragmento de texto y extraer:
     # ------------------------------------------------------------------ #
     def _call_llm(self, prompt: str) -> str:
         """Llama a llama-server (o Ollama) forzando salida JSON."""
-        is_ollama = "ollama" in self.base_url.lower() or "/api/generate" in self.base_url
+        is_ollama = get_settings().llm_backend == "ollama"
 
         if is_ollama:
             payload = {

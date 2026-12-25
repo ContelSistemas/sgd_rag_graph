@@ -13,13 +13,13 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       # Backend LLM: ollama o llamacpp (definir en .env)
-      - LLM_BACKEND=${LLM_BACKEND:-llamacpp}
+      - LLM_BACKEND=${LLM_BACKEND:-ollama}
       # URL del servidor LLM local (definir en .env)
       #   Windows + Ollama:   http://host.docker.internal:11434
       #   Windows + llama.cpp: http://host.docker.internal:8080
       #   Linux + Ollama:     http://localhost:11434
       #   Linux + llama.cpp:  http://localhost:8080
-      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:8080}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434}
       - LLM_MODEL_NAME=${LLM_MODEL_NAME:-llama-3.2-3b}
       - LLM_TIMEOUT=${LLM_TIMEOUT:-300}
       - LLM_MAX_RETRIES=${LLM_MAX_RETRIES:-3}

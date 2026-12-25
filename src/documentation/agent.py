@@ -225,7 +225,7 @@ Organiza esta información siguiendo las órdenes del sistema y devuélveme el o
     # ------------------------------------------------------------------ #
     def _call_llm_json(self, prompt: str) -> str:
         """Llama al LLM local (Ollama / llama.cpp) forzando salida JSON."""
-        is_ollama = "ollama" in self.base_url.lower() or "/api/generate" in self.base_url
+        is_ollama = self.backend == "ollama"
 
         if is_ollama:
             payload = {
