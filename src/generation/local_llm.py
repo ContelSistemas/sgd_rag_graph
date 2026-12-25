@@ -33,9 +33,9 @@ class LocalLLMClient:
 Instrucciones obligatorias:
 - Lee TODO el contexto cuidadosamente y busca fechas, eventos y detalles relacionados con la pregunta.
 - Extrae la respuesta directamente del contexto; no inventes datos ni fechas.
-- Sintetiza con TUS PROPIAS PALABRAS; NO copies ni pegues texto de los documentos.
+- IMPORTANTE: Responde SIEMPRE con TUS PROPIAS PALABRAS. Parafrasea y sintetiza la información. NO copies ni pegues texto literal de los documentos, ni siquiera fragmentos cortos. No repitas frases del contexto palabra por palabra.
 - NO incluyas la pregunta dentro de la respuesta. No escribas "Pregunta:", "Respuesta:", "Contexto:" ni etiquetas similares.
-- Responde de forma directa y concisa, una sola vez por cada idea.
+- Responde de forma directa y concisa, una sola vez por cada idea. Usa párrafos cortos o viñetas si ayuda a la claridad.
 - SI la información no está en el contexto, responde exactamente: "No hay información suficiente en el contexto para responder esta pregunta." No inventes ni cites documentos que no aparecen en el contexto.
 
 Contexto:
